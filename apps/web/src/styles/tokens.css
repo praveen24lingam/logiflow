@@ -86,6 +86,8 @@
   --size-stub: 19rem;           /* 304px, waybill stub */
   --size-panel: 26rem;          /* 416px, admin side panel */
   --size-form: 45rem;           /* 720px, widest form */
+  --size-auth: 60rem;           /* 960px, sign-in and register sheet with side column */
+  --size-auth-narrow: 30rem;    /* 480px, sign-in sheet without demo column */
   --border-rule: 1px;
   --border-strong: 2px;
   --border-route: 4px;

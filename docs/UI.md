@@ -72,17 +72,22 @@ On S6 "Book a shipment" is a normal link, because the form has its own yellow bu
 
 ### S2. Sign in
 
-**Content:** email, password with "Show password", button "Sign in", link "Register as a customer". In demo mode also the three demo logins.
+**Content:** one `paper` sheet with a strong `ink` border, centred on the page (at most 960px with demo mode, 480px without).
+- Top band: `signal` yellow with the `h1` "Sign in" in `ink`.
+- Left column: email, password with "Show password", button "Sign in" (`main`), link "New here? Register as a customer".
+- Right column (only with `VITE_DEMO_MODE`): "Try a demo login" as a ruled list. Each row has the role and one short line on the left and its button on the right (`plain`).
 
 **States**
 - Wrong details: "Email or password is wrong. Check both and try again."
 - Too many attempts: "Too many failed attempts. Try again in 12 minutes." with the real time from the server.
 
-**Mobile and desktop:** one column, form width at most 400px, on the left edge of the content area.
+**Mobile and desktop:** two equal columns with a thin `ink` rule between them from 1024px (all visible at 1440×900 without scrolling). One column below 1024px, form first, then demo logins. Only "Sign in" is a `main` button.
 
 ### S3. Register
 
-**Content:** name, email, phone, password with the hint "10 characters or more", button "Create account". In demo mode, above the fields: "This is a public demo. Anyone who uses the demo admin login can see what you enter. Use made-up details."
+**Content:** the same `paper` sheet with a `signal` yellow top band and `h1` "Register" in `ink`.
+- Left column: name, email, phone, password with the hint "10 characters or more", button "Create account" (`main`), link "Already have an account? Sign in".
+- Right column: in demo mode, the demo warning ("This is a public demo. Anyone who uses the demo admin login can see what you enter. Use made-up details."), and one sentence about what a customer account can do.
 
 **States**
 - Email exists: at the field, "An account with this email exists. Sign in instead." with a link.

@@ -14,26 +14,26 @@ const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD ?? '';
 const DEMO_ACCOUNTS = [
   {
     key: 'customer',
+    role: 'Customer',
     label: 'Open as customer',
     email: 'customer@logiflow.example',
-    description: 'Customer: book and track parcels',
-    variant: 'main' as const,
+    description: 'Book and track parcels',
   },
   {
     key: 'admin',
+    role: 'Dispatch admin',
     label: 'Open as admin',
     email: 'admin@logiflow.example',
-    description: 'Dispatch admin: assign drivers and see every shipment',
-    variant: 'plain' as const,
+    description: 'Assign drivers and see every shipment',
   },
   {
     key: 'driver',
+    role: 'Driver',
     label: 'Open as driver',
     email: 'driver@logiflow.example',
-    description: 'Driver: report progress on a phone',
-    variant: 'plain' as const,
+    description: 'Report progress on a phone',
   },
-];
+] as const;
 
 export function LoginPage() {
   const { user, setSession, sessionMessage, clearSessionMessage } = useAuth();
@@ -126,105 +126,126 @@ export function LoginPage() {
   };
 
   const busy = submitting || demoLoadingKey !== null;
+  const showDemoColumn = DEMO_MODE && Boolean(DEMO_PASSWORD);
 
   return (
-    <div className="max-w-md flex flex-col gap-6">
-      <h1 className="font-label text-2xl font-semibold text-ink">Sign in</h1>
+    <div
+      className={`mx-auto w-full ${showDemoColumn ? 'max-w-(--size-auth)' : 'max-w-(--size-auth-narrow)'} mt-2 lg:mt-8`}
+    >
+      <section className="bg-paper border-2 border-ink">
+        <div className="bg-signal border-b-2 border-ink px-6 py-4">
+          <h1 className="font-label text-3xl font-semibold text-ink">Sign in</h1>
+        </div>
 
-      {sessionMessage && <Notice tone="info">{sessionMessage}</Notice>}
-      {formError && <Notice tone="danger">{formError}</Notice>}
+        {(sessionMessage || formError) && (
+          <div className="px-6 pt-6 flex flex-col gap-3">
+            {sessionMessage && <Notice tone="info">{sessionMessage}</Notice>}
+            {formError && <Notice tone="danger">{formError}</Notice>}
+          </div>
+        )}
 
-      <form
-        onSubmit={(event) => {
-          void handleSubmit(event);
-        }}
-        noValidate
-        className="bg-paper border border-ink p-6 flex flex-col gap-4"
-      >
-        <Field id="login-email" label="Email" error={fieldErrors.email}>
-          <TextInput
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            hasError={Boolean(fieldErrors.email)}
-            disabled={busy}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              if (fieldErrors.email) {
-                setFieldErrors((prev) => ({ ...prev, email: undefined }));
-              }
+        <div className={showDemoColumn ? 'grid lg:grid-cols-2' : 'block'}>
+          <form
+            onSubmit={(event) => {
+              void handleSubmit(event);
             }}
-          />
-        </Field>
+            noValidate
+            className={`p-6 flex flex-col gap-4 ${showDemoColumn ? 'border-b lg:border-b-0 lg:border-r border-ink' : ''}`}
+          >
+            <Field id="login-email" label="Email" error={fieldErrors.email}>
+              <TextInput
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                hasError={Boolean(fieldErrors.email)}
+                disabled={busy}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }
+                }}
+              />
+            </Field>
 
-        <Field id="login-password" label="Password" error={fieldErrors.password}>
-          <TextInput
-            id="login-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            value={password}
-            hasError={Boolean(fieldErrors.password)}
-            disabled={busy}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              if (fieldErrors.password) {
-                setFieldErrors((prev) => ({ ...prev, password: undefined }));
-              }
-            }}
-          />
-          <label className="mt-1 inline-flex items-center gap-2 text-sm text-muted cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showPassword}
-              onChange={(event) => setShowPassword(event.target.checked)}
-              disabled={busy}
-            />
-            Show password
-          </label>
-        </Field>
-
-        <Button
-          type="submit"
-          variant="main"
-          working={submitting}
-          workingLabel="Signing in…"
-          disabled={busy}
-        >
-          Sign in
-        </Button>
-
-        <p className="text-sm text-muted">
-          New here?{' '}
-          <Link to="/register" className="link-quiet">
-            Register as a customer
-          </Link>
-        </p>
-      </form>
-
-      {DEMO_MODE && DEMO_PASSWORD && (
-        <section aria-label="Demo logins" className="bg-paper border border-rule p-6">
-          <h2 className="font-label text-xl font-semibold mb-2">Demo logins</h2>
-          <ul className="divide-y divide-rule">
-            {DEMO_ACCOUNTS.map((account) => (
-              <li key={account.key} className="py-3 flex flex-col gap-2">
-                <p className="text-sm text-ink">{account.description}</p>
-                <Button
-                  variant={account.variant}
-                  working={demoLoadingKey === account.key}
-                  workingLabel="Signing in…"
+            <Field id="login-password" label="Password" error={fieldErrors.password}>
+              <TextInput
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                hasError={Boolean(fieldErrors.password)}
+                disabled={busy}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (fieldErrors.password) {
+                    setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                  }
+                }}
+              />
+              <label className="mt-2 inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showPassword}
+                  onChange={(event) => setShowPassword(event.target.checked)}
                   disabled={busy}
-                  onClick={() => {
-                    void handleDemoLogin(account.key, account.email);
-                  }}
-                >
-                  {account.label}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                />
+                Show password
+              </label>
+            </Field>
+
+            <Button
+              type="submit"
+              variant="main"
+              working={submitting}
+              workingLabel="Signing in…"
+              disabled={busy}
+              className="mt-2 w-full"
+            >
+              Sign in
+            </Button>
+
+            <p className="text-sm text-muted pt-1">
+              New here?{' '}
+              <Link to="/register" className="link-quiet">
+                Register as a customer
+              </Link>
+            </p>
+          </form>
+
+          {showDemoColumn && (
+            <section aria-label="Try a demo login" className="p-6 flex flex-col">
+              <h2 className="font-label text-xl font-semibold text-ink mb-3">Try a demo login</h2>
+              <ul className="divide-y divide-rule border-t border-b border-rule">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <li
+                    key={account.key}
+                    className="py-4 flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-ink">{account.role}</p>
+                      <p className="text-sm text-muted">{account.description}</p>
+                    </div>
+                    <Button
+                      variant="plain"
+                      working={demoLoadingKey === account.key}
+                      workingLabel="Signing in…"
+                      disabled={busy}
+                      onClick={() => {
+                        void handleDemoLogin(account.key, account.email);
+                      }}
+                      className="shrink-0 whitespace-nowrap"
+                    >
+                      {account.label}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
