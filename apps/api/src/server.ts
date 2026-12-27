@@ -1,0 +1,52 @@
+import { createApp } from './app.js';
+import { loadEnv } from './config/env.js';
+import { connectDatabase, disconnectDatabase } from './db/connect.js';
+import { logger } from './lib/logger.js';
+
+async function main(): Promise<void> {
+  const env = loadEnv();
+
+  await connectDatabase(env.MONGODB_URI);
+  logger.info('Connected to MongoDB');
+
+  const app = createApp({ trustProxyHops: env.TRUST_PROXY_HOPS });
+
+  const server = app.listen(env.PORT, () => {
+    logger.info({ port: env.PORT, env: env.NODE_ENV }, 'LogiFlow API listening');
+  });
+
+  let shuttingDown = false;
+  const shutdown = (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    logger.info({ signal }, 'Shutting down gracefully');
+
+    const forceTimer = setTimeout(() => {
+      logger.error('Forced shutdown after 20s timeout');
+      process.exit(1);
+    }, 20_000);
+    forceTimer.unref();
+
+    server.close(async (closeErr) => {
+      if (closeErr) {
+        logger.error({ err: closeErr }, 'Error closing HTTP server');
+      }
+      try {
+        await disconnectDatabase();
+        logger.info('Disconnected from MongoDB');
+        process.exit(closeErr ? 1 : 0);
+      } catch (dbErr) {
+        logger.error({ err: dbErr }, 'Error disconnecting from MongoDB');
+        process.exit(1);
+      }
+    });
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
+
+main().catch((err: unknown) => {
+  logger.fatal({ err }, 'Failed to start LogiFlow API');
+  process.exit(1);
+});

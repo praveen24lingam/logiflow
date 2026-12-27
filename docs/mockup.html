@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LF 4827 1936 05 | LogiFlow</title>
+<!--
+  Visual reference for the shipment page (UI.md, screen S7).
+  Tokens are copied from DESIGN.md, section 2. The app loads the same fonts from npm (@fontsource).
+  The strip at the bottom is only for this mockup. It is not part of the app.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-600.css">
+<style>
+:root {
+  --color-paper: #FFFFFF;
+  --color-ground: #EEF1F4;
+  --color-ink: #14181F;
+  --color-muted: #525C68;
+  --color-rule: #C5CCD4;
+  --color-control: #7A8592;
+  --color-signal: #FFC400;
+  --color-signal-press: #E5B000;
+  --color-booked: #46505C;
+  --color-booked-tint: #E7EBEF;
+  --color-assigned: #0B5E6B;
+  --color-assigned-tint: #DCF0F2;
+  --color-picked-up: #8A3B12;
+  --color-picked-up-tint: #FBE8DD;
+  --color-in-transit: #1B4F9C;
+  --color-in-transit-tint: #E1EAF9;
+  --color-delivered: #1C6B3A;
+  --color-delivered-tint: #DFF1E5;
+  --color-cancelled: #A3222B;
+  --color-cancelled-tint: #FBE3E4;
+  --color-danger: #A3222B;
+  --color-danger-tint: #FBE3E4;
+
+  --font-body: "Barlow", "Arial", sans-serif;
+  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  --text-xs: 0.75rem;    --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;   --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;     --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;   --text-lg--line-height: 1.625rem;
+  --text-xl: 1.375rem;   --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;   --text-2xl--line-height: 2rem;
+  --text-3xl: 2.5rem;    --text-3xl--line-height: 2.75rem;
+  --text-tracking: clamp(2.5rem, 13.4vw, 8.75rem); --text-tracking--line-height: 0.9;
+  --text-tracking-wide: min(8.75rem, calc((100vw - 28rem) / 6)); --text-tracking-wide--line-height: 0.9;
+
+  --spacing: 0.25rem;
+  --radius-none: 0;
+  --radius-control: 3px;
+  --shadow-panel: 0 0 24px rgb(20 24 31 / 0.18);
+
+  --size-tap: 2.75rem;
+  --size-sheet: 75rem;
+  --size-stub: 19rem;
+  --border-rule: 1px;
+  --border-strong: 2px;
+  --border-route: 4px;
+  --duration-quick: 120ms;
+  --duration-panel: 200ms;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font: 400 var(--text-base)/var(--text-base--line-height) var(--font-body);
+}
+h1, h2, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Header */
+.header { background: var(--color-paper); border-bottom: var(--border-strong) solid var(--color-ink); }
+.header-in {
+  max-width: calc(var(--size-sheet) + var(--spacing) * 16);
+  margin: 0 auto;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+}
+.brand { font: 600 var(--text-2xl)/var(--text-2xl--line-height) var(--font-label); color: inherit; text-decoration: none; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--spacing) * 5); width: 100%; }
+.nav a:not(.btn), .link {
+  display: inline-flex; align-items: center; min-height: var(--size-tap);
+  color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+.nav a:hover:not(.btn), .link:hover { text-decoration-thickness: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--size-tap);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  border: var(--border-rule) solid var(--color-control);
+  border-radius: var(--radius-control);
+  background: var(--color-paper); color: var(--color-ink);
+  font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--color-ground); }
+.btn-main { background: var(--color-signal); border-color: var(--color-ink); }
+.btn-main:hover { background: var(--color-signal-press); }
+.btn-danger { color: var(--color-danger); border-color: var(--color-danger); }
+.btn-danger:hover { background: var(--color-danger-tint); }
+
+/* Page */
+.page {
+  max-width: calc(var(--size-sheet) + var(--spacing) * 16);
+  margin: 0 auto;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 16);
+}
+.demo { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--color-muted); margin-bottom: calc(var(--spacing) * 4); }
+.notice {
+  background: var(--color-paper); border-left: var(--border-route) solid var(--color-ink);
+  padding: calc(var(--spacing) * 4); margin-bottom: calc(var(--spacing) * 4); max-width: 70ch;
+}
+.notice strong { font-weight: 600; }
+.notice p + p, .notice p + .btn { margin-top: calc(var(--spacing) * 2); }
+.notice-danger { border-color: var(--color-danger); }
+
+/* Waybill */
+.waybill { background: var(--color-paper); border: var(--border-strong) solid var(--color-ink); display: flex; flex-direction: column; }
+.sheet { display: contents; }
+.sheet > * { padding: calc(var(--spacing) * 3); border-bottom: var(--border-rule) solid var(--color-ink); }
+.w-head { order: 1; display: flex; justify-content: space-between; gap: calc(var(--spacing) * 4); font: 500 var(--text-base)/var(--text-base--line-height) var(--font-label); }
+.w-number { order: 2; }
+.stub { order: 3; }
+.w-ends { order: 4; }
+.w-fields { order: 5; }
+.w-route { order: 6; }
+.w-code { order: 7; border-bottom: 0 !important; }
+
+.tracking {
+  font: 600 var(--text-tracking)/var(--text-tracking--line-height) var(--font-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  word-spacing: -0.04em;
+  padding-block: calc(var(--spacing) * 2);
+}
+.code svg { display: block; width: 100%; max-width: 21rem; height: 4.5rem; }
+.stub-code { display: none; }
+
+.label { font: 500 var(--text-sm)/var(--text-sm--line-height) var(--font-label); color: var(--color-muted); }
+.w-ends { padding: 0 !important; display: grid; }
+.end { padding: calc(var(--spacing) * 3); }
+.end + .end { border-top: var(--border-rule) solid var(--color-ink); }
+.name { font-size: var(--text-lg); line-height: var(--text-lg--line-height); font-weight: 500; }
+.place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--spacing) * 3); margin-top: calc(var(--spacing) * 2); }
+.pin { font: 600 var(--text-3xl)/var(--text-3xl--line-height) var(--font-label); font-variant-numeric: tabular-nums; }
+
+.w-fields { padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; }
+.w-fields > div { padding: calc(var(--spacing) * 3); }
+.w-fields > div:nth-child(even) { border-left: var(--border-rule) solid var(--color-ink); }
+.w-fields > div:nth-child(n+3) { border-top: var(--border-rule) solid var(--color-ink); }
+
+/* Stub */
+.stub { position: relative; padding: calc(var(--spacing) * 4) calc(var(--spacing) * 3); border-bottom: var(--border-rule) solid var(--color-ink); display: grid; gap: calc(var(--spacing) * 4); align-content: start; }
+.tag { display: inline-flex; align-items: center; gap: calc(var(--spacing) * 2); padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2); font-weight: 500; margin-top: calc(var(--spacing) * 1); }
+.tag svg { width: 1rem; height: 1rem; }
+.expected { font: 600 var(--text-xl)/var(--text-xl--line-height) var(--font-label); }
+.actions { display: grid; gap: calc(var(--spacing) * 2); }
+.help { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--color-muted); }
+
+[data-s="BOOKED"]     { --s: var(--color-booked);     --t: var(--color-booked-tint); }
+[data-s="ASSIGNED"]   { --s: var(--color-assigned);   --t: var(--color-assigned-tint); }
+[data-s="PICKED_UP"]  { --s: var(--color-picked-up);  --t: var(--color-picked-up-tint); }
+[data-s="IN_TRANSIT"] { --s: var(--color-in-transit); --t: var(--color-in-transit-tint); }
+[data-s="DELIVERED"]  { --s: var(--color-delivered);  --t: var(--color-delivered-tint); }
+[data-s="CANCELLED"]  { --s: var(--color-cancelled);  --t: var(--color-cancelled-tint); }
+.tag { color: var(--s); background: var(--t); }
+
+/* Route line: downwards on a phone, left to right on a desktop */
+.cities { display: none; }
+.stops { margin-top: calc(var(--spacing) * 2); }
+.stop { position: relative; padding: 0 0 calc(var(--spacing) * 5) calc(var(--spacing) * 11); color: var(--color-control); min-height: 3.5rem; }
+.stop:last-child { padding-bottom: 0; min-height: 0; }
+.stop .mark { position: absolute; left: 0; top: 0; width: 1.5rem; height: 1.5rem; background: var(--color-paper); z-index: 1; }
+.stop .mark svg { width: 100%; height: 100%; display: block; }
+.stop::before { content: ""; position: absolute; left: calc(0.75rem - 1px); top: 0.75rem; bottom: -0.75rem; border-left: var(--border-strong) dashed var(--color-control); }
+.stop:last-child::before { display: none; }
+.stop.joined::before { left: calc(0.75rem - 2px); border-left: var(--border-route) solid var(--color-ink); }
+.stop b { font-weight: 500; display: block; color: var(--color-muted); }
+.stop.done { color: var(--color-ink); }
+.stop.done b { color: var(--color-ink); }
+.stop.now { color: var(--s); }
+.stop.now b { color: var(--s); font-weight: 600; font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.stop.now .mark { width: 2rem; height: 2rem; left: -0.25rem; top: -0.25rem; }
+.stop small { display: block; font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--color-muted); }
+
+.loading .value { background: var(--color-ground); color: transparent !important; }
+.loading .tracking .value { display: inline-block; }
+.loading .tag { background: var(--color-ground); color: transparent; }
+.loading .tag svg { visibility: hidden; }
+.loading .actions { display: none; }
+
+/* Desktop */
+@media (min-width: 64rem), print {
+  .header-in, .page { padding-inline: calc(var(--spacing) * 8); }
+  .page { padding-top: calc(var(--spacing) * 6); }
+  .nav { width: auto; margin-left: auto; }
+  .waybill { display: grid; grid-template-columns: minmax(0, 1fr) var(--size-stub); }
+  .sheet { display: block; }
+  .sheet > * { padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6); }
+  .w-head { border-bottom-width: var(--border-strong) !important; padding-block: calc(var(--spacing) * 3) !important; }
+  .w-code { display: none; }
+  .stub-code { display: block; align-self: end; }
+  .stub-code svg { width: 243px; height: 4.5rem; }   /* 1px for each unit, so the bars stay sharp */
+  .tracking { font-size: var(--text-tracking-wide); }
+  .w-ends { grid-template-columns: 1fr 1fr; }
+  .end { padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6); }
+  .end + .end { border-top: 0; border-left: var(--border-rule) solid var(--color-ink); }
+  .w-fields { grid-template-columns: 2fr 1fr 1.4fr 1.4fr; }
+  .w-fields > div { padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6); }
+  .w-fields > div:nth-child(n+2) { border-left: var(--border-rule) solid var(--color-ink); }
+  .w-fields > div:nth-child(n+3) { border-top: 0; }
+  .w-route { border-bottom: 0 !important; padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 8) !important; }
+
+  .stub { order: 0; border-bottom: 0; border-left: var(--border-strong) dashed var(--color-ink); padding: calc(var(--spacing) * 6); gap: calc(var(--spacing) * 6); align-content: stretch; grid-template-rows: auto auto auto auto 1fr; }
+  .stub::before, .stub::after {
+    content: ""; position: absolute; left: -13px; width: 24px; height: 13px;
+    background: var(--color-ground); border: var(--border-strong) solid var(--color-ink);
+  }
+  .stub::before { top: -2px; border-top: 0; border-radius: 0 0 12px 12px; }
+  .stub::after { bottom: -2px; border-bottom: 0; border-radius: 12px 12px 0 0; }
+
+  .cities { display: flex; justify-content: space-between; font: 600 var(--text-xl)/var(--text-xl--line-height) var(--font-label); margin-bottom: calc(var(--spacing) * 4); }
+  .stops { display: grid; grid-template-columns: repeat(4, 1fr) 7rem; margin-top: 0; }
+  .stop, .stop:last-child { padding: calc(var(--spacing) * 10) calc(var(--spacing) * 3) 0 0; }
+  .stop::before { left: 0.75rem; right: -0.75rem; top: calc(0.75rem - 1px); bottom: auto; border-left: 0; border-top: var(--border-strong) dashed var(--color-control); }
+  .stop.joined::before { left: 0.75rem; top: calc(0.75rem - 2px); border-left: 0; border-top: var(--border-route) solid var(--color-ink); }
+  .stop[data-s="DELIVERED"] { text-align: right; padding-right: 0; }
+  .stop[data-s="DELIVERED"] .mark { left: auto; right: 0; }
+  .stop[data-s="IN_TRANSIT"]::before, .stop[data-s="IN_TRANSIT"].joined::before { right: -6.25rem; }
+  .stop.drawn::before { animation: draw var(--duration-panel) ease-out; transform-origin: left; }
+}
+@keyframes draw { from { transform: scaleX(0); } }
+
+dialog { border: var(--border-strong) solid var(--color-ink); border-radius: var(--radius-none); box-shadow: var(--shadow-panel); padding: calc(var(--spacing) * 6); max-width: 28rem; color: inherit; }
+dialog::backdrop { background: rgb(20 24 31 / 0.4); }
+dialog h2 { font: 600 var(--text-2xl)/var(--text-2xl--line-height) var(--font-label); margin-bottom: calc(var(--spacing) * 3); }
+dialog .row { display: flex; flex-wrap: wrap; gap: calc(var(--spacing) * 3); margin-top: calc(var(--spacing) * 6); }
+
+/* Mockup only */
+.mock { position: fixed; inset: auto 0 0 0; background: var(--color-ink); color: var(--color-paper); padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4); display: flex; align-items: center; gap: calc(var(--spacing) * 3); font-size: var(--text-sm); }
+.mock select { font: inherit; font-size: var(--text-base); min-height: var(--size-tap); padding: 0 calc(var(--spacing) * 2); border-radius: var(--radius-control); }
+.mock :focus-visible { outline-color: var(--color-signal); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media print {
+  *, *::before { animation: none !important; }
+  @page { size: A4 landscape; margin: 10mm; }
+  body { background: none; }
+  .header, .demo, .notice, .actions, .mock, .stub .help { display: none !important; }
+  .page { padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-in">
+    <a class="brand" href="#home">LogiFlow</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#shipments">Shipments</a>
+      <a class="btn btn-main" href="#book">Book a shipment</a>
+      <button class="link" type="button">Sign out</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <p class="demo">Demo data. The people, addresses and phone numbers here are invented.</p>
+  <div id="notice" aria-live="polite"></div>
+
+  <article class="waybill" id="waybill">
+    <div class="sheet">
+      <div class="w-head"><span>Shipment waybill</span><span>Customer copy</span></div>
+      <div class="w-number"><h1 class="tracking" aria-label="Tracking number L F 4 8 2 7 1 9 3 6 0 5"><span class="value">LF 4827 1936 05</span></h1></div>
+      <div class="w-code code" aria-hidden="true"></div>
+
+      <div class="w-ends">
+        <section class="end" aria-label="From">
+          <p class="label">From</p>
+          <p class="name"><span class="value">Ananya Rao</span></p>
+          <p><span class="value">14, 5th Cross, Koramangala 4th Block</span></p>
+          <p class="num"><span class="value">55550 10421</span></p>
+          <p class="place"><span class="pin value">560034</span><span class="value">Bengaluru, Karnataka</span></p>
+        </section>
+        <section class="end" aria-label="To">
+          <p class="label">To</p>
+          <p class="name"><span class="value">Vikram Deshmukh</span></p>
+          <p><span class="value">Flat 302, Sahyadri Apartments, Paud Road, Kothrud</span></p>
+          <p class="num"><span class="value">55550 18836</span></p>
+          <p class="place"><span class="pin value">411038</span><span class="value">Pune, Maharashtra</span></p>
+        </section>
+      </div>
+
+      <dl class="w-fields">
+        <div><dt class="label">Contents</dt><dd><span class="value">Cotton sarees</span></dd></div>
+        <div><dt class="label">Weight</dt><dd class="num"><span class="value">2.4 kg</span></dd></div>
+        <div><dt class="label">Driver</dt><dd><span class="value" id="driver"></span></dd></div>
+        <div><dt class="label">Vehicle</dt><dd class="num"><span class="value" id="vehicle"></span></dd></div>
+      </dl>
+
+      <section class="w-route" aria-label="Route">
+        <div class="cities" aria-hidden="true"><span class="value">Bengaluru</span><span class="value">Pune</span></div>
+        <ol class="stops" id="stops"></ol>
+      </section>
+    </div>
+
+    <aside class="stub" aria-label="Status and actions">
+      <div>
+        <p class="label">Status</p>
+        <p class="tag" id="tag"></p>
+      </div>
+      <div>
+        <p class="label" id="expectedLabel"></p>
+        <p class="expected num"><span class="value" id="expected"></span></p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="copy">Copy tracking number</button>
+        <button class="btn" type="button" id="print">Print waybill</button>
+        <button class="btn btn-danger" type="button" id="cancel">Cancel shipment</button>
+      </div>
+      <p class="help" id="help"></p>
+      <div class="stub-code code" aria-hidden="true"></div>
+    </aside>
+  </article>
+</main>
+
+<dialog id="dialog" aria-labelledby="dTitle">
+  <h2 id="dTitle">Cancel this shipment?</h2>
+  <p>LF 4827 1936 05 to Vikram Deshmukh will not be collected. This cannot be undone.</p>
+  <div class="row">
+    <button class="btn btn-danger" type="button" id="dYes">Cancel shipment</button>
+    <button class="btn" type="button" id="dNo">Keep shipment</button>
+  </div>
+</dialog>
+
+<div class="mock">
+  <label for="state">Mockup only. Show state:</label>
+  <select id="state">
+    <option value="BOOKED">Booked</option>
+    <option value="ASSIGNED">Driver assigned</option>
+    <option value="PICKED_UP">Picked up</option>
+    <option value="IN_TRANSIT" selected>In transit</option>
+    <option value="DELIVERED">Delivered</option>
+    <option value="CANCELLED">Cancelled</option>
+    <option value="LOADING">Loading</option>
+    <option value="WAKING">Server waking up</option>
+    <option value="NOT_FOUND">Not found</option>
+  </select>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+/* Code 39: each character is 9 elements (bar, space, bar ...). 1 = wide. */
+const CODE39 = {
+  "0":"000110100","1":"100100001","2":"001100001","3":"101100000","4":"000110001",
+  "5":"100110000","6":"001110000","7":"000100101","8":"100100100","9":"001100100",
+  "L":"001000011","F":"001011000","*":"010010100"
+};
+function barcodeSvg(text) {
+  let x = 10, bars = "";                       // 10 units of quiet zone
+  for (const ch of `*${text}*`) {
+    [...CODE39[ch]].forEach((wide, i) => {
+      const w = wide === "1" ? 3 : 1;
+      if (i % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="40"/>`;
+      x += w;
+    });
+    x += 1;                                    // gap between characters
+  }
+  return `<svg viewBox="0 0 ${x + 9} 40" preserveAspectRatio="none" fill="currentColor">${bars}</svg>`;
+}
+
+/* One shape per status, so status can be read without colour. */
+const MARK = {
+  BOOKED: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3"/>',
+  ASSIGNED: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+  PICKED_UP: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 12a8 8 0 0 0 16 0z" fill="currentColor"/>',
+  IN_TRANSIT: '<path d="M5 3l16 9-16 9z" fill="currentColor"/>',
+  DELIVERED: '<path d="M3 3h18v18H3z" fill="currentColor"/><path d="M7 12.5l3.5 3.5L17 8.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>',
+  CANCELLED: '<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="4"/>'
+};
+const OUTLINE = {
+  ...MARK,
+  ASSIGNED: MARK.BOOKED,
+  PICKED_UP: MARK.BOOKED,
+  IN_TRANSIT: '<path d="M6.5 5.5l12 6.5-12 6.5z" fill="none" stroke="currentColor" stroke-width="3"/>',
+  DELIVERED: '<path d="M4.5 4.5h15v15h-15z" fill="none" stroke="currentColor" stroke-width="3"/>'
+};
+const outline = (s) => `<svg viewBox="0 0 24 24" aria-hidden="true">${OUTLINE[s]}</svg>`;
+const mark = (s) => `<svg viewBox="0 0 24 24" aria-hidden="true">${MARK[s]}</svg>`;
+
+const NAME = { BOOKED:"Booked", ASSIGNED:"Driver assigned", PICKED_UP:"Picked up", IN_TRANSIT:"In transit", DELIVERED:"Delivered", CANCELLED:"Cancelled" };
+const ORDER = ["BOOKED","ASSIGNED","PICKED_UP","IN_TRANSIT","DELIVERED"];
+const EVENT = {
+  BOOKED:     ["Mon 21 Dec, 10:12", "Ananya Rao"],
+  ASSIGNED:   ["Mon 21 Dec, 11:40", "Dispatch"],
+  PICKED_UP:  ["Mon 21 Dec, 16:05", "Imran Shaikh"],
+  IN_TRANSIT: ["Tue 22 Dec, 06:30", "Imran Shaikh"],
+  DELIVERED:  ["Fri 25 Dec, 14:20", "Imran Shaikh"],
+  CANCELLED:  ["Mon 21 Dec, 12:03", "Ananya Rao"]
+};
+const HELP = {
+  BOOKED: "You can cancel until the driver collects the parcel.",
+  ASSIGNED: "You can cancel until the driver collects the parcel.",
+  PICKED_UP: "The parcel was collected, so it can no longer be cancelled.",
+  IN_TRANSIT: "The parcel was collected, so it can no longer be cancelled.",
+  DELIVERED: "This shipment is complete.",
+  CANCELLED: "This shipment was cancelled before pickup."
+};
+
+function stop(status, kind, joined, drawn) {
+  const event = kind === "next" ? "" : `<small class="num">${EVENT[status][0]}</small><small>${EVENT[status][1]}</small>`;
+  const cls = ["stop", kind, joined && "joined", drawn && "drawn"].filter(Boolean).join(" ");
+  return `<li class="${cls}" data-s="${status}"${kind === "now" ? ' aria-current="step"' : ""}>
+    <span class="mark">${kind === "next" ? outline(status) : mark(status)}</span><b>${NAME[status]}</b>${event}</li>`;
+}
+
+function show(state, animate) {
+  const special = ["LOADING", "WAKING", "NOT_FOUND"].includes(state);
+  const status = special ? "BOOKED" : state;
+  $("waybill").hidden = state === "WAKING" || state === "NOT_FOUND";
+  $("waybill").classList.toggle("loading", state === "LOADING");
+  $("waybill").setAttribute("aria-busy", state === "LOADING");
+  document.querySelectorAll(".code").forEach((el) => { el.style.visibility = state === "LOADING" ? "hidden" : ""; });
+
+  $("notice").innerHTML =
+    state === "WAKING" ? '<div class="notice"><p><strong>The server is waking up.</strong></p><p>It runs on a free plan and sleeps when nobody uses it. This can take about a minute.</p><p class="num">Waiting for 12 seconds.</p></div>' :
+    state === "NOT_FOUND" ? '<div class="notice notice-danger"><p><strong>We could not find this shipment.</strong></p><p>Check the tracking number, or go back to your shipments.</p><a class="btn" href="#shipments">Go to my shipments</a></div>' : "";
+
+  if (state === "CANCELLED") {
+    $("stops").innerHTML = stop("BOOKED", "done", true) + stop("ASSIGNED", "done", true) + stop("CANCELLED", "now");
+  } else if (state === "LOADING") {
+    $("stops").innerHTML = ORDER.map((s) => stop(s, "next")).join("");
+  } else {
+    const at = ORDER.indexOf(status);
+    $("stops").innerHTML = ORDER.map((s, i) =>
+      stop(s, i < at ? "done" : i === at ? "now" : "next", i < at, animate && i === at - 1)).join("");
+  }
+
+  $("tag").dataset.s = status;
+  $("tag").innerHTML = mark(status) + `<span>${NAME[status]}</span>`;
+  const assigned = !["BOOKED"].includes(status);
+  $("driver").textContent = assigned ? "Imran Shaikh" : "Not assigned yet";
+  $("vehicle").textContent = assigned ? "KA 05 ZZ 0412" : "Not assigned yet";
+  $("expectedLabel").textContent = status === "DELIVERED" ? "Delivered on" : status === "CANCELLED" ? "Cancelled on" : "Expected by";
+  $("expected").textContent = status === "DELIVERED" ? "Fri 25 Dec 2026" : status === "CANCELLED" ? "Mon 21 Dec 2026" : "Sat 26 Dec 2026";
+  $("cancel").hidden = !["BOOKED", "ASSIGNED"].includes(status) || special;
+  $("help").textContent = special ? "" : HELP[status];
+  $("state").value = state;
+}
+
+const say = (text) => { $("notice").innerHTML = `<div class="notice"><p>${text}</p></div>`; };
+
+document.querySelectorAll(".code").forEach((el) => { el.innerHTML = barcodeSvg("LF4827193605"); });
+$("state").onchange = (e) => show(e.target.value, true);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText("LF4827193605"); say("Tracking number copied."); }
+  catch { say("Your browser blocked copying. The number is LF4827193605."); }
+};
+$("print").onclick = () => window.print();
+$("cancel").onclick = () => $("dialog").showModal();
+$("dNo").onclick = () => $("dialog").close();
+$("dYes").onclick = () => { $("dialog").close(); show("CANCELLED"); say("Shipment cancelled."); };
+show("IN_TRANSIT");
+</script>
+</body>
+</html>
