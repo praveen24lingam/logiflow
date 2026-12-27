@@ -2,9 +2,9 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 2 (Design tokens, app shell and sign-in screens)
-**Next step:** Phase 2, task 2.1
-**Waiting for the owner:** Start Docker Desktop to verify `docker compose up -d --wait` twice (optional for tests, which use `MongoMemoryReplSet`)
+**Current phase:** Phase 3 (Booking with idempotency)
+**Next step:** Phase 3, task 3.1
+**Waiting for the owner:** Start Docker Desktop to verify `docker compose up -d --wait` twice and `npm run smoke -- http://localhost:5173`
 
 ## Overview
 
@@ -12,7 +12,7 @@ The coding agent updates this file after every phase. A new session must be able
 |---|---|---|
 | 0 | Repository and tooling | done |
 | 1 | Database foundation and auth API | done |
-| 2 | Design tokens, app shell and sign-in screens | not started |
+| 2 | Design tokens, app shell and sign-in screens | done |
 | 3 | Booking with idempotency | not started |
 | 4 | Driver assignment and status rules | not started |
 | 5 | Search, filters and pagination | not started |
@@ -156,6 +156,53 @@ Files to read, in this order:
 6. `apps/api/src/middleware/requireAuth.ts`
 7. `apps/api/src/middleware/rateLimits.ts`
 8. `apps/api/test/access.test.ts`
+
+### Phase 2: Design tokens, app shell and sign-in screens
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- `apps/web/src/styles/tokens.css` (exact tokens from `DESIGN.md`, section 2, clearing Tailwind defaults), `apps/web/src/styles/base.css`, self-hosted `@fontsource/barlow` (400, 500, 600) and `@fontsource/barlow-condensed` (500, 600), and `scripts/check-tokens.mjs` wired into `npm run check:tokens` and `npm run check`.
+- Basic components in `apps/web/src/components/`: `Button`, `Field`, `TextInput`, `Select`, `Notice`, `Skeleton`, `EmptyState`, `Dialog`, `AppHeader`, `DemoNote`, `WakingScreen`, and `AppLayout` (skip link, heading focus on route change, waking takeover).
+- `apps/web/src/api/types.ts` and `apps/web/src/api/client.ts` (`apiFetch` with in-memory access token, single-flight refresh on concurrent `401`s, waking detection after 4s / HTML / 502-504, `/api/health` polling every 5s up to 2 minutes, retry for `GET` and booking with `Idempotency-Key` only).
+- `apps/web/src/auth/AuthProvider.tsx`, `RequireRole.tsx`, `router.tsx`, S2 (`LoginPage`), S3 (`RegisterPage`), S4 (`NotFoundPage`), and placeholder start screens per role.
+- `apps/web/vercel.json` (with `/api` rewrite before SPA fallback and `x-vercel-enable-rewrite-caching: 0`) and `apps/api/src/scripts/smoke.ts` (`npm run smoke`).
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed (`apps/api` and `apps/web`)
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (24 files scanned); verified `checkFileContent` catches `#ff0000` and `p-[13px]`
+- `npm test`: API 5 files passed (18 tests); Web 1 file passed (4 tests in `src/api/client.test.ts`)
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: could not take screenshots (Docker/live API not running in this session). Please check `/login`, `/register`, and 404 at 375px and 1440px.
+
+Known problems:
+- `npm run smoke -- http://localhost:5173` was not executed against a live local server because Docker Desktop is not running.
+
+Changes to the documents, and why:
+- Removed `apps/web/src/index.css` from Phase 0, replaced by `styles/tokens.css` and `styles/base.css`.
+
+Suggestions for the owner:
+- None for Phase 2.
+
+Next step: Phase 3, task 3.1 (shipment rules: tracking number, expected delivery, status table, `shipmentScope`, response functions).
+
+In simple words:
+Phase 2 sets up the visual design system and sign-in flow. All colours, fonts, and spacing live in `tokens.css`, and `check:tokens` prevents random hex colours or pixel sizes from creeping into components. The `apiFetch` helper keeps access tokens in memory, ensures three simultaneous `401` responses only trigger one refresh call, and gracefully shows a waking notice when the free Render server sleeps.
+
+Files to read, in this order:
+1. `apps/web/src/styles/tokens.css`
+2. `scripts/check-tokens.mjs`
+3. `apps/web/src/api/client.ts`
+4. `apps/web/src/api/client.test.ts`
+5. `apps/web/src/auth/AuthProvider.tsx`
+6. `apps/web/src/pages/public/LoginPage.tsx`
+7. `apps/web/src/pages/public/RegisterPage.tsx`
+8. `apps/web/vercel.json`
+9. `apps/api/src/scripts/smoke.ts`
 
 ## Checks for the owner
 

@@ -1,40 +1,24 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow-condensed/500.css';
+import '@fontsource/barlow-condensed/600.css';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router';
-import './index.css';
+import { BrowserRouter } from 'react-router';
+import { AuthProvider } from './auth/AuthProvider';
+import { AppRouter } from './router';
+import './styles/tokens.css';
+import './styles/base.css';
 
-interface HealthResponse {
-  service: string;
-  status: string;
-  database: string;
-  queue: string;
-  worker: string;
-}
-
-const queryClient = new QueryClient();
-
-function HealthPage() {
-  const health = useQuery({
-    queryKey: ['health'],
-    queryFn: async (): Promise<HealthResponse> => {
-      const response = await fetch('/api/health');
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      return response.json() as Promise<HealthResponse>;
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
     },
-  });
-
-  return (
-    <main>
-      <h1>LogiFlow</h1>
-      {health.isPending && <p>Checking API health…</p>}
-      {health.isError && <p>Could not reach /api/health: {health.error.message}</p>}
-      {health.isSuccess && <pre>{JSON.stringify(health.data, null, 2)}</pre>}
-    </main>
-  );
-}
+  },
+});
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -45,9 +29,9 @@ createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Routes>
-          <Route path="*" element={<HealthPage />} />
-        </Routes>
+        <AuthProvider>
+          <AppRouter />
+        </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

@@ -1,0 +1,63 @@
+@layer base {
+  html,
+  body {
+    margin: 0;
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-label);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  text-decoration: underline;
+}
+
+.skip-link:focus {
+  left: calc(var(--spacing) * 4);
+  top: calc(var(--spacing) * 4);
+  outline: 3px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+.link-quiet {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.link-quiet:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}

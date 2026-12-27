@@ -13,9 +13,11 @@
     "dev": "trap 'kill 0' EXIT; npm run dev -w apps/api & npm run dev -w apps/web & wait",
     "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint .",
+    "check:tokens": "node scripts/check-tokens.mjs",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "smoke": "npx tsx apps/api/src/scripts/smoke.ts",
+    "check": "npm run typecheck && npm run lint && npm run check:tokens && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
