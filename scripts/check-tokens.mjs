@@ -4,8 +4,8 @@ import path from 'node:path';
 const HEX_COLOR = /#[0-9a-fA-F]{3,8}\b/g;
 const PX_FONT_SIZE = /font-size\s*:\s*[\d.]+px/gi;
 const ARBITRARY_LITERAL = /\b(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|w|h|min-w|min-h|max-w|max-h|gap|text|bg|border|rounded|shadow)-\[(?!var\(--)[^\]]+\]/g;
-const RAW_BORDER_RADIUS = /border-radius\s*:\s*(?!0\b|var\(--)[\d.]+(?:px|rem|em|%)/gi;
-const RAW_BOX_SHADOW = /box-shadow\s*:\s*(?!none\b|var\(--)[^;]+/gi;
+const RAW_BORDER_RADIUS = /border-radius\s*:(?!\s*(?:0\b|var\(--))\s*[\d.]+(?:px|rem|em|%)/gi;
+const RAW_BOX_SHADOW = /box-shadow\s*:(?!\s*(?:none\b|var\(--))\s*[^;]+/gi;
 
 const RULES = [
   { name: 'hex colour', regex: HEX_COLOR },

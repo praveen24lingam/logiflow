@@ -168,7 +168,7 @@ export function WaybillPage() {
             {shipment.actions.canAssign && (
               <Link
                 to={`/admin/shipments?shipment=${shipment.id}`}
-                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal border border-ink text-ink font-medium no-underline hover:bg-signal-press"
+                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal text-paper font-medium no-underline hover:bg-signal-press transition-colors"
               >
                 {shipment.driver ? 'Change driver' : 'Assign a driver'}
               </Link>
@@ -176,7 +176,7 @@ export function WaybillPage() {
             {isDriverActive && (
               <Link
                 to="/driver"
-                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal border border-ink text-ink font-medium no-underline hover:bg-signal-press"
+                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal text-paper font-medium no-underline hover:bg-signal-press transition-colors"
               >
                 Go to current delivery
               </Link>

@@ -151,7 +151,7 @@ export function DriverCurrentPage() {
       {shipment && stopAddress && copy && nextStatus && (
         <>
           <article className="bg-paper border-2 border-ink flex flex-col">
-            <div className="bg-signal text-ink px-4 py-3 border-b border-ink">
+            <div className="bg-ink text-paper px-4 py-3 border-b border-rule">
               <p className="font-label text-xl font-semibold">
                 <TrackingNumber value={shipment.trackingNumber} />
               </p>

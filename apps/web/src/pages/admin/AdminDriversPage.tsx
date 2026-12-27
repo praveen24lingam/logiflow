@@ -135,7 +135,7 @@ export function AdminDriversPage() {
 
       {driversQuery.isSuccess && driversQuery.data.items.length > 0 && (
         <>
-          <div className="hidden lg:block bg-paper border border-ink overflow-x-auto">
+          <div className="hidden lg:block bg-paper border border-rule rounded-card shadow-card overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b-2 border-ink text-left">
@@ -174,7 +174,7 @@ export function AdminDriversPage() {
             </table>
           </div>
 
-          <ul className="lg:hidden bg-paper border border-ink divide-y divide-rule">
+          <ul className="lg:hidden bg-paper border border-rule rounded-card shadow-card divide-y divide-rule overflow-hidden">
             {driversQuery.data.items.map((driver) => (
               <li key={driver.id} className="p-4">
                 <p className="font-medium text-ink">

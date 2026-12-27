@@ -15,11 +15,12 @@
   h3 {
     font-family: var(--font-label);
     font-weight: 600;
+    letter-spacing: -0.02em;
     margin: 0;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 2px solid var(--color-signal);
     outline-offset: 2px;
   }
 

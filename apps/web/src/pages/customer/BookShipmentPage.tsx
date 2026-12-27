@@ -251,15 +251,17 @@ export function BookShipmentPage() {
           void handleSubmit(event);
         }}
         noValidate
-        className="bg-paper border-2 border-ink flex flex-col"
+        className="bg-paper border border-rule rounded-card shadow-card overflow-hidden flex flex-col"
       >
-        <div className="bg-signal text-ink px-4 lg:px-6 py-4 border-b-2 border-ink flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="font-label text-2xl font-semibold text-ink">Book a shipment</h1>
-          <span className="font-label text-sm font-medium text-ink">New waybill</span>
+        <div className="bg-paper text-ink px-6 py-5 border-b border-rule flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-2xl font-semibold text-ink">Book a shipment</h1>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-pill bg-signal-tint text-signal text-xs font-semibold">
+            New waybill
+          </span>
         </div>
 
-        <div className="grid lg:grid-cols-2 border-b border-ink">
-          <fieldset className="p-4 lg:p-6 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-ink min-w-0">
+        <div className="grid lg:grid-cols-2 border-b border-rule">
+          <fieldset className="p-5 lg:p-6 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-rule min-w-0">
             <legend className="sr-only">Sender details (From)</legend>
             <h2 className="font-label text-xl font-semibold text-ink pb-2 border-b border-rule">
               From
@@ -429,7 +431,7 @@ export function BookShipmentPage() {
           </fieldset>
         </div>
 
-        <fieldset className="p-4 lg:p-6 border-b border-ink grid lg:grid-cols-2 gap-4 min-w-0">
+        <fieldset className="p-5 lg:p-6 border-b border-rule grid lg:grid-cols-2 gap-4 min-w-0">
           <legend className="sr-only">Parcel details</legend>
           <h2 className="font-label text-xl font-semibold text-ink pb-2 border-b border-rule lg:col-span-2">
             Parcel

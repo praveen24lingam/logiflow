@@ -14,9 +14,9 @@ const TAG_CLASSES: Record<ShipmentStatus, string> = {
 export function StatusTag({ status, className = '' }: { status: ShipmentStatus; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 px-2 py-1 text-sm font-medium rounded-none ${TAG_CLASSES[status]} ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-pill ${TAG_CLASSES[status]} ${className}`.trim()}
     >
-      <StatusMark status={status} className="w-4 h-4 shrink-0" />
+      <StatusMark status={status} className="w-3.5 h-3.5 shrink-0" />
       <span>{STATUS_LABELS[status]}</span>
     </span>
   );

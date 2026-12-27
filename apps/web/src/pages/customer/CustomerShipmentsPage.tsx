@@ -69,7 +69,7 @@ export function CustomerShipmentsPage() {
         <h1 className="font-label text-2xl font-semibold text-ink">Your shipments</h1>
       </div>
 
-      <div className="bg-paper border border-rule p-4 grid md:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+      <div className="bg-paper border border-rule rounded-card shadow-card p-5 grid md:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
         <Field id="customer-search" label="Tracking number, or receiver name starts with">
           <TextInput
             id="customer-search"
@@ -144,7 +144,7 @@ export function CustomerShipmentsPage() {
             action={
               <Link
                 to="/shipments/new"
-                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal border border-ink text-ink font-medium no-underline hover:bg-signal-press"
+                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal text-paper font-medium no-underline hover:bg-signal-press transition-colors"
               >
                 Book a shipment
               </Link>
@@ -155,16 +155,16 @@ export function CustomerShipmentsPage() {
 
       {query.isSuccess && query.data.items.length > 0 && (
         <>
-          <div className="hidden lg:block bg-paper border border-ink overflow-x-auto">
+          <div className="hidden lg:block bg-paper border border-rule rounded-card shadow-card overflow-x-auto">
             <table className="w-full border-collapse text-sm">
-              <thead className="bg-ground/60">
-                <tr className="border-b-2 border-ink text-left">
-                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Tracking number</th>
-                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Receiver</th>
-                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Destination</th>
-                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Status</th>
-                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Booked</th>
-                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Expected</th>
+              <thead className="bg-ground">
+                <tr className="border-b border-rule text-left">
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Tracking number</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Receiver</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Destination</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Status</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Booked</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Expected</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
@@ -196,7 +196,7 @@ export function CustomerShipmentsPage() {
             </table>
           </div>
 
-          <ul className="lg:hidden bg-paper border border-ink divide-y divide-rule">
+          <ul className="lg:hidden bg-paper border border-rule rounded-card shadow-card divide-y divide-rule overflow-hidden">
             {query.data.items.map((item) => (
               <li key={item.id}>
                 <Link

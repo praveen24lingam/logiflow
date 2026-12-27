@@ -43,18 +43,18 @@ export function SidePanel({
     : 'fixed inset-0 lg:top-16 z-40 flex justify-end bg-ink/40 lg:bg-transparent lg:pointer-events-none';
 
   const panelClass = inlineOnDesktop
-    ? 'panel-slide-in w-full h-full bg-paper border-l-2 border-ink shadow-panel flex flex-col overflow-y-auto lg:w-full lg:h-auto lg:border lg:border-ink lg:shadow-none lg:sticky lg:top-20 lg:overflow-visible'
-    : 'panel-slide-in pointer-events-auto w-full lg:w-(--size-panel) h-full bg-paper border-l-2 border-ink shadow-panel flex flex-col overflow-y-auto';
+    ? 'panel-slide-in w-full h-full bg-paper border-l border-rule shadow-panel flex flex-col overflow-y-auto lg:w-full lg:h-auto lg:border lg:border-rule lg:rounded-card lg:shadow-card lg:sticky lg:top-20 lg:overflow-hidden'
+    : 'panel-slide-in pointer-events-auto w-full lg:w-(--size-panel) h-full bg-paper border-l border-rule shadow-panel flex flex-col overflow-y-auto';
 
   return (
     <div role="dialog" aria-modal={inlineOnDesktop ? undefined : 'true'} aria-label={title} className={wrapperClass}>
       <div className={panelClass}>
         <div
-          className={`flex items-center justify-between gap-4 p-4 border-b border-ink bg-paper z-10 ${
+          className={`flex items-center justify-between gap-4 px-5 py-4 border-b border-rule bg-paper z-10 ${
             inlineOnDesktop ? 'sticky top-0 lg:static' : 'sticky top-0'
           }`}
         >
-          <h2 className="font-label text-xl font-semibold text-ink">{title}</h2>
+          <h2 className="text-lg font-semibold text-ink">{title}</h2>
           <button
             ref={closeButtonRef}
             type="button"

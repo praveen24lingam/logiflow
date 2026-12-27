@@ -9,10 +9,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  main: 'bg-signal border border-ink text-ink hover:bg-signal-press',
-  plain: 'bg-paper border border-control text-ink hover:bg-ground',
-  danger: 'bg-paper border border-danger text-danger hover:bg-danger-tint',
-  quiet: 'bg-transparent border-0 text-ink underline decoration-1 underline-offset-4 hover:decoration-2 px-0',
+  main: 'bg-signal border border-signal text-paper hover:bg-signal-press hover:border-signal-press transition-colors',
+  plain: 'bg-paper border border-control text-ink hover:bg-ground transition-colors',
+  danger: 'bg-paper border border-danger text-danger hover:bg-danger-tint transition-colors',
+  quiet: 'bg-transparent border-0 text-signal font-medium underline decoration-1 underline-offset-4 hover:decoration-2 px-0',
 };
 
 export function Button({

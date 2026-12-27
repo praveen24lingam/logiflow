@@ -16,23 +16,23 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
   const navLinkClass = (path: string) => {
     const active =
       location.pathname === path || (path !== '/' && location.pathname.startsWith(`${path}/`));
-    return `min-h-(--size-tap) inline-flex items-center font-label text-base text-ink underline-offset-8 ${
+    return `min-h-(--size-tap) inline-flex items-center px-3 rounded-control text-sm no-underline transition-colors ${
       active
-        ? 'font-semibold underline decoration-2'
-        : 'font-medium no-underline hover:underline hover:decoration-2'
+        ? 'font-semibold text-signal bg-signal-tint'
+        : 'font-medium text-muted hover:text-ink hover:bg-ground'
     }`;
   };
 
   return (
-    <header className="bg-signal border-b-2 border-ink text-ink print:hidden sticky top-0 z-30">
+    <header className="bg-paper border-b border-rule text-ink print:hidden sticky top-0 z-30">
       <div className="w-full max-w-(--size-layout) mx-auto px-4 lg:px-6 py-2 min-h-16 flex flex-wrap items-center gap-x-6 gap-y-2">
         <Link
           to="/"
-          className="font-label text-2xl font-semibold text-ink no-underline shrink-0 tracking-tight inline-flex items-center gap-2"
+          className="text-xl font-semibold text-ink no-underline shrink-0 tracking-tight inline-flex items-center gap-2.5"
         >
           <span
             aria-hidden="true"
-            className="inline-flex items-center justify-center w-8 h-8 bg-ink text-signal text-sm font-semibold rounded-control"
+            className="inline-flex items-center justify-center w-8 h-8 bg-signal text-paper text-sm font-semibold rounded-control"
           >
             LF
           </span>
@@ -40,7 +40,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
         </Link>
 
         {!user && (
-          <nav aria-label="Main" className="flex items-center gap-5 ml-auto">
+          <nav aria-label="Main" className="flex items-center gap-2 ml-auto">
             <Link
               to="/login"
               aria-current={location.pathname === '/login' ? 'page' : undefined}
@@ -51,7 +51,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
             <Link
               to="/register"
               aria-current={location.pathname === '/register' ? 'page' : undefined}
-              className={navLinkClass('/register')}
+              className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal text-paper text-sm font-medium no-underline hover:bg-signal-press transition-colors"
             >
               Register
             </Link>
@@ -59,7 +59,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
         )}
 
         {user?.role === 'CUSTOMER' && (
-          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 w-full lg:w-auto lg:ml-auto">
+          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-2 gap-y-1 w-full lg:w-auto lg:ml-auto">
             <Link
               to="/shipments"
               aria-current={location.pathname === '/shipments' ? 'page' : undefined}
@@ -78,17 +78,17 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
             ) : (
               <Link
                 to="/shipments/new"
-                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-ink border border-ink text-paper font-medium no-underline hover:opacity-90"
+                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal text-paper text-sm font-medium no-underline hover:bg-signal-press transition-colors"
               >
                 Book a shipment
               </Link>
             )}
-            <div className="flex items-center gap-4 ml-auto lg:ml-2">
+            <div className="flex items-center gap-3 ml-auto lg:ml-4 pl-3 lg:border-l lg:border-rule">
               <span className="text-sm font-medium text-ink truncate max-w-40">{user.name}</span>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap"
+                className="min-h-(--size-tap) px-3 rounded-control text-sm font-medium text-muted hover:text-ink hover:bg-ground inline-flex items-center cursor-pointer bg-transparent border-0 whitespace-nowrap transition-colors"
               >
                 Sign out
               </button>
@@ -102,13 +102,13 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
-              className="lg:hidden ml-auto min-h-(--size-tap) px-3 border border-ink rounded-control bg-paper text-ink font-medium cursor-pointer"
+              className="lg:hidden ml-auto min-h-(--size-tap) px-3 border border-control rounded-control bg-paper text-ink text-sm font-medium cursor-pointer hover:bg-ground"
             >
               Menu
             </button>
             <nav
               aria-label="Main"
-              className={`${menuOpen ? 'flex' : 'hidden'} lg:flex flex-col lg:flex-row lg:items-center gap-x-5 gap-y-1 w-full lg:w-auto lg:ml-auto pb-2 lg:pb-0`}
+              className={`${menuOpen ? 'flex' : 'hidden'} lg:flex flex-col lg:flex-row lg:items-center gap-x-1 gap-y-1 w-full lg:w-auto lg:ml-auto pb-2 lg:pb-0`}
             >
               <Link
                 to="/admin/dashboard"
@@ -158,7 +158,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
               >
                 Sent emails
               </Link>
-              <div className="flex items-center gap-4 lg:ml-2 border-t border-ink pt-2 mt-1 lg:border-0 lg:pt-0 lg:mt-0">
+              <div className="flex items-center gap-3 lg:ml-3 lg:pl-3 border-t border-rule pt-2 mt-1 lg:border-t-0 lg:border-l lg:border-rule lg:pt-0 lg:mt-0">
                 <span className="text-sm font-medium text-ink truncate max-w-40">{user.name}</span>
                 <button
                   type="button"
@@ -166,7 +166,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
                     setMenuOpen(false);
                     onSignOut();
                   }}
-                  className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap"
+                  className="min-h-(--size-tap) px-3 rounded-control text-sm font-medium text-muted hover:text-ink hover:bg-ground inline-flex items-center cursor-pointer bg-transparent border-0 whitespace-nowrap transition-colors"
                 >
                   Sign out
                 </button>
@@ -176,7 +176,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
         )}
 
         {user?.role === 'DRIVER' && (
-          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 w-full lg:w-auto lg:ml-auto">
+          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-2 gap-y-1 w-full lg:w-auto lg:ml-auto">
             <Link
               to="/driver"
               aria-current={location.pathname === '/driver' ? 'page' : undefined}
@@ -191,12 +191,12 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
             >
               History
             </Link>
-            <div className="flex items-center gap-4 ml-auto lg:ml-2">
+            <div className="flex items-center gap-3 ml-auto lg:ml-3 lg:pl-3 lg:border-l lg:border-rule">
               <span className="text-sm font-medium text-ink truncate max-w-36">{user.name}</span>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap"
+                className="min-h-(--size-tap) px-3 rounded-control text-sm font-medium text-muted hover:text-ink hover:bg-ground inline-flex items-center cursor-pointer bg-transparent border-0 whitespace-nowrap transition-colors"
               >
                 Sign out
               </button>

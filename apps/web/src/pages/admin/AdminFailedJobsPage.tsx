@@ -95,7 +95,7 @@ export function AdminFailedJobsPage() {
 
       {query.isSuccess && query.data.items.length > 0 && (
         <>
-          <div className="hidden lg:block bg-paper border border-ink overflow-x-auto">
+          <div className="hidden lg:block bg-paper border border-rule rounded-card shadow-card overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b-2 border-ink text-left">
@@ -144,7 +144,7 @@ export function AdminFailedJobsPage() {
             </table>
           </div>
 
-          <ul className="lg:hidden bg-paper border border-ink divide-y divide-rule">
+          <ul className="lg:hidden bg-paper border border-rule rounded-card shadow-card divide-y divide-rule overflow-hidden">
             {query.data.items.map((item) => (
               <li key={item.id} className="p-4 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">

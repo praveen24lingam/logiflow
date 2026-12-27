@@ -54,7 +54,7 @@ export function DriverHistoryPage() {
 
       {query.isSuccess && query.data.items.length > 0 && (
         <>
-          <ul className="bg-paper border border-ink divide-y divide-rule">
+          <ul className="bg-paper border border-rule rounded-card shadow-card divide-y divide-rule overflow-hidden">
             {query.data.items.map((item) => (
               <li key={item.id}>
                 <Link

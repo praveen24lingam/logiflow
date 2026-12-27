@@ -231,7 +231,7 @@ export function AdminShipmentsPage() {
         <div className="flex flex-col gap-4 min-w-0">
           <section
             aria-label="Filters"
-            className={`${filtersOpen ? 'grid' : 'hidden'} lg:grid bg-paper border border-rule p-4 grid-cols-1 md:grid-cols-2 ${
+            className={`${filtersOpen ? 'grid' : 'hidden'} lg:grid bg-paper border border-rule rounded-card shadow-card p-5 grid-cols-1 md:grid-cols-2 ${
               hasPanel ? 'lg:grid-cols-3' : 'lg:grid-cols-6'
             } gap-3 items-end`}
           >
@@ -350,17 +350,17 @@ export function AdminShipmentsPage() {
 
       {listQuery.isSuccess && listQuery.data.items.length > 0 && (
         <>
-          <div className="hidden lg:block bg-paper border border-ink overflow-x-auto">
+          <div className="hidden lg:block bg-paper border border-rule rounded-card shadow-card overflow-x-auto">
             <table className="w-full border-collapse text-sm">
-              <thead className="bg-ground/60">
-                <tr className="border-b-2 border-ink text-left">
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Tracking number</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Status</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Customer</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Route</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Driver</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Booked</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Expected</th>
+              <thead className="bg-ground">
+                <tr className="border-b border-rule text-left">
+                  <th className="py-3 px-3 text-xs font-semibold text-muted">Tracking number</th>
+                  <th className="py-3 px-3 text-xs font-semibold text-muted">Status</th>
+                  <th className="py-3 px-3 text-xs font-semibold text-muted">Customer</th>
+                  <th className="py-3 px-3 text-xs font-semibold text-muted">Route</th>
+                  <th className="py-3 px-3 text-xs font-semibold text-muted">Driver</th>
+                  <th className="py-3 px-3 text-xs font-semibold text-muted">Booked</th>
+                  <th className="py-3 px-3 text-xs font-semibold text-muted">Expected</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
@@ -405,7 +405,7 @@ export function AdminShipmentsPage() {
             </table>
           </div>
 
-          <ul className="lg:hidden bg-paper border border-ink divide-y divide-rule">
+          <ul className="lg:hidden bg-paper border border-rule rounded-card shadow-card divide-y divide-rule overflow-hidden">
             {listQuery.data.items.map((item) => (
               <li key={item.id}>
                 <button
@@ -467,9 +467,9 @@ export function AdminShipmentsPage() {
           <>
             {panelNotice && <Notice tone={panelNotice.tone}>{panelNotice.text}</Notice>}
 
-            <div className="border border-ink">
-              <div className="bg-signal text-ink px-4 py-2 border-b border-ink">
-                <p className="font-label text-xl font-semibold">
+            <div className="border border-rule rounded-control overflow-hidden">
+              <div className="bg-ink text-paper px-4 py-3">
+                <p className="text-lg font-semibold">
                   <TrackingNumber value={detailQuery.data.shipment.trackingNumber} />
                 </p>
               </div>

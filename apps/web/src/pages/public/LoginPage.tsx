@@ -132,9 +132,10 @@ export function LoginPage() {
     <div
       className={`mx-auto w-full ${showDemoColumn ? 'max-w-(--size-auth)' : 'max-w-(--size-auth-narrow)'} mt-2 lg:mt-8`}
     >
-      <section className="bg-paper border-2 border-ink">
-        <div className="bg-signal border-b-2 border-ink px-4 py-3 lg:px-6 lg:py-4">
-          <h1 className="font-label text-2xl lg:text-3xl font-semibold text-ink">Sign in</h1>
+      <section className="bg-paper border border-rule rounded-card shadow-card overflow-hidden">
+        <div className="bg-paper border-b border-rule px-6 py-5">
+          <h1 className="text-2xl font-semibold text-ink">Sign in</h1>
+          <p className="text-sm text-muted mt-1">Access your shipments, dispatch board, or deliveries.</p>
         </div>
 
         {(sessionMessage || formError) && (
@@ -150,7 +151,7 @@ export function LoginPage() {
               void handleSubmit(event);
             }}
             noValidate
-            className={`p-4 lg:p-8 flex flex-col gap-4 ${showDemoColumn ? 'border-b lg:border-b-0 lg:border-r border-ink' : ''}`}
+            className={`p-6 lg:p-8 flex flex-col gap-4 ${showDemoColumn ? 'border-b lg:border-b-0 lg:border-r border-rule' : ''}`}
           >
             <Field id="login-email" label="Email" error={fieldErrors.email}>
               <TextInput

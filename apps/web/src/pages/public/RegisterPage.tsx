@@ -133,9 +133,10 @@ export function RegisterPage() {
 
   return (
     <div className="mx-auto w-full max-w-(--size-auth) mt-2 lg:mt-8">
-      <section className="bg-paper border-2 border-ink">
-        <div className="bg-signal border-b-2 border-ink px-4 py-3 lg:px-6 lg:py-4">
-          <h1 className="font-label text-2xl lg:text-3xl font-semibold text-ink">Register</h1>
+      <section className="bg-paper border border-rule rounded-card shadow-card overflow-hidden">
+        <div className="bg-paper border-b border-rule px-6 py-5">
+          <h1 className="text-2xl font-semibold text-ink">Register</h1>
+          <p className="text-sm text-muted mt-1">Create a customer account to book and track parcels.</p>
         </div>
 
         {formError && (
@@ -150,7 +151,7 @@ export function RegisterPage() {
               void handleSubmit(event);
             }}
             noValidate
-            className="p-4 lg:p-8 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-ink"
+            className="p-6 lg:p-8 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-rule"
           >
             <Field id="register-name" label="Full name" error={errors.name}>
               <TextInput

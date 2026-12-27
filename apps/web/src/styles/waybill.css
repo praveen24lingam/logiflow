@@ -1,6 +1,9 @@
 .waybill {
   background: var(--color-paper);
-  border: var(--border-strong) solid var(--color-ink);
+  border: var(--border-rule) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -10,8 +13,8 @@
 }
 
 .waybill-sheet > * {
-  padding: calc(var(--spacing) * 3);
-  border-bottom: var(--border-rule) solid var(--color-ink);
+  padding: calc(var(--spacing) * 4);
+  border-bottom: var(--border-rule) solid var(--color-rule);
 }
 
 .waybill-head {
@@ -19,25 +22,27 @@
   display: flex;
   justify-content: space-between;
   gap: calc(var(--spacing) * 4);
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-weight: 500;
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-muted);
+  background: var(--color-ground);
 }
 
 .waybill-number {
   order: 2;
   min-width: 0;
   overflow: hidden;
-  background: var(--color-signal);
-  color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
 .waybill-stub {
   order: 3;
   position: relative;
   padding: 0;
-  border-bottom: var(--border-rule) solid var(--color-ink);
+  border-bottom: var(--border-rule) solid var(--color-rule);
   display: flex;
   flex-direction: column;
 }
@@ -49,11 +54,11 @@
 }
 
 .waybill-end {
-  padding: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4);
 }
 
 .waybill-end + .waybill-end {
-  border-top: var(--border-rule) solid var(--color-ink);
+  border-top: var(--border-rule) solid var(--color-rule);
 }
 
 .waybill-fields {
@@ -64,15 +69,15 @@
 }
 
 .waybill-fields > div {
-  padding: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4);
 }
 
 .waybill-fields > div:nth-child(even) {
-  border-left: var(--border-rule) solid var(--color-ink);
+  border-left: var(--border-rule) solid var(--color-rule);
 }
 
 .waybill-fields > div:nth-child(n + 3) {
-  border-top: var(--border-rule) solid var(--color-ink);
+  border-top: var(--border-rule) solid var(--color-rule);
 }
 
 .waybill-route {

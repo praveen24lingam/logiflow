@@ -30,7 +30,7 @@ export function Dialog({ open, titleId, title, onClose, children }: DialogProps)
         event.preventDefault();
         onClose();
       }}
-      className="bg-paper text-ink border-2 border-ink rounded-none shadow-panel p-6 max-w-md w-full backdrop:bg-ink/40"
+      className="bg-paper text-ink border border-rule rounded-card shadow-panel p-6 max-w-md w-full backdrop:bg-ink/40"
     >
       <h2 id={titleId} className="font-label text-2xl font-semibold mb-3">
         {title}

@@ -77,8 +77,8 @@ export function AdminDashboardPage() {
         </p>
       </div>
 
-      {/* Ruled row of six status counts (not cards) */}
-      <section aria-label="Shipments by status" className="bg-paper border border-ink">
+      {/* Ruled row of six status counts */}
+      <section aria-label="Shipments by status" className="bg-paper border border-rule rounded-card shadow-card overflow-hidden">
         <div className="grid grid-cols-2 lg:grid-cols-6 divide-y lg:divide-y-0 lg:divide-x divide-rule">
           {ALL_STATUSES.map((status) => (
             <Link
@@ -114,15 +114,15 @@ export function AdminDashboardPage() {
             No shipment is delayed.
           </p>
         ) : (
-          <div className="bg-paper border border-ink overflow-x-auto">
+          <div className="bg-paper border border-rule rounded-card shadow-card overflow-x-auto">
             <table className="w-full border-collapse text-sm">
-              <thead className="bg-ground/60">
-                <tr className="border-b-2 border-ink text-left">
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Tracking number</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Route</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Driver</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Expected</th>
-                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Days late</th>
+              <thead className="bg-ground">
+                <tr className="border-b border-rule text-left">
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Tracking number</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Route</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Driver</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Expected</th>
+                  <th className="py-3 px-4 text-xs font-semibold text-muted">Days late</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
@@ -167,10 +167,10 @@ export function AdminDashboardPage() {
             No deliveries in the last 14 days.
           </p>
         ) : (
-          <div className="bg-paper border border-ink p-4">
+          <div className="bg-paper border border-rule rounded-card shadow-card p-5">
             <svg
               viewBox="0 0 700 150"
-              className="w-full h-auto block text-ink"
+              className="w-full h-auto block text-signal"
               role="img"
               aria-label="Bar chart of deliveries per day over the last 14 days"
             >
@@ -185,13 +185,13 @@ export function AdminDashboardPage() {
 
                 return (
                   <g key={entry.date}>
-                    <rect x={x} y={y} width={barWidth} height={barHeight} fill="currentColor" />
+                    <rect x={x} y={y} width={barWidth} height={barHeight} rx="4" fill="currentColor" />
                     <text
                       x={x + barWidth / 2}
                       y={y - 6}
                       textAnchor="middle"
                       fontSize="11"
-                      fill="currentColor"
+                      fill="var(--color-ink)"
                     >
                       {entry.count}
                     </text>
