@@ -2,9 +2,11 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 6 (Seed data, demo logins and Version 1 deployment)
-**Next step:** Phase 6, task 6.1
-**Waiting for the owner:** Start Docker Desktop to verify `docker compose up -d --wait` twice and `npm run smoke -- http://localhost:5173`
+**Current phase:** Phase 7 (Notification outbox and email worker) — Version 1 code complete
+**Next step:** Phase 7, task 7.1 (tasks 6.5 and 6.6 are waiting for the owner's Atlas/Render/Vercel accounts)
+**Waiting for the owner:**
+- Start Docker Desktop to verify `docker compose up -d --wait` twice and `npm run smoke -- http://localhost:5173`
+- Tasks 6.5 & 6.6: Create MongoDB Atlas, Render, and Vercel accounts and configure secrets per `docs/SETUP.md` (do not paste secrets in chat)
 
 ## Overview
 
@@ -16,7 +18,7 @@ The coding agent updates this file after every phase. A new session must be able
 | 3 | Booking with idempotency | done |
 | 4 | Driver assignment and status rules | done |
 | 5 | Search, filters and pagination | done |
-| 6 | Seed data, demo logins and Version 1 deployment | not started |
+| 6 | Seed data, demo logins and Version 1 deployment | waiting for the owner |
 | 7 | Notification outbox and email worker | not started |
 | 8 | Failed jobs and sent emails | not started |
 | 9 | Audit log screen and dashboard | not started |
@@ -354,6 +356,51 @@ Files to read, in this order:
 4. `apps/web/src/pages/customer/CustomerShipmentsPage.tsx`
 5. `apps/web/src/pages/admin/AdminShipmentsPage.tsx`
 6. `apps/web/src/pages/driver/DriverHistoryPage.tsx`
+
+### Phase 6: Seed data, demo logins and Version 1 deployment
+
+Status: waiting for the owner (tasks 6.1–6.4 done; tasks 6.5–6.6 waiting for Atlas/Render/Vercel setup)
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- Extended `apps/api/src/scripts/seed.ts` with idempotent demo data matching `DATABASE.md` section 12 (without notifications): 1 owner admin (`isDemo: false`), 3 demo logins (`customer@logiflow.example`, `admin@logiflow.example`, `driver@logiflow.example`), 5 more customers, 7 more drivers, and 120 shipments (10 `BOOKED` with 4 delayed, 2 `ASSIGNED`, 1 `PICKED_UP`, 2 `IN_TRANSIT` with 1 delayed, 95 `DELIVERED`, 10 `CANCELLED`; demo customer owns 14; demo driver holds 1 `ASSIGNED`).
+- Added `apps/api/src/scripts/seedReset.ts` (`npm run seed:reset -- --confirm <database name>`), refusing to delete anything unless `--confirm` matches the connected database name.
+- Added `test/seed.test.ts` proving exact status counts, `expectConsistent()`, idempotency on second run, and `seed:reset` safety check.
+- Built S1 (`apps/web/src/pages/public/HomePage.tsx`) with one-click demo logins (when `VITE_DEMO_MODE=true`), quiet `/api/health` wakeup call on mount, route steps section, and portfolio disclaimer. Removed `StartPlaceholder.tsx`.
+- Wrote `README.md` documenting setup, demo logins, the five engineering problems, and known limits (no invented numbers).
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed (`apps/api` and `apps/web`)
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (42 files scanned)
+- `npm test`:
+  - API: 11 files passed, 41 tests passed (`seed.test.ts`: 2)
+  - Web: 2 files passed, 5 tests passed
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: could not take screenshots (Docker/live API not running in this session). Please check `/` (S1) at 375px and 1440px with and without `VITE_DEMO_MODE`.
+
+Known problems:
+- Tasks 6.5 (live deployment) and 6.6 (Safari cookie, 20-minute sleep wake check, `TRUST_PROXY_HOPS` verification) require the owner's Atlas, Render, and Vercel accounts.
+
+Changes to the documents, and why:
+- Removed `apps/web/src/pages/StartPlaceholder.tsx` once all role start screens were implemented.
+
+Suggestions for the owner:
+- Update the GitHub repository URL in `apps/web/src/pages/public/HomePage.tsx` footer link when the repo is pushed.
+
+Next step: Phase 7, task 7.1 (notification outbox and email worker, Version 2).
+
+In simple words:
+Phase 6 gives LogiFlow realistic demo data and a clean home page so visitors can try all three roles with one click. The seed script creates 120 shipments with relative dates so the app always looks fresh, and `seed:reset` requires typing the exact database name with `--confirm` so you cannot wipe the wrong database by accident.
+
+Files to read, in this order:
+1. `apps/api/src/scripts/seed.ts`
+2. `apps/api/src/scripts/seedReset.ts`
+3. `apps/api/test/seed.test.ts`
+4. `apps/web/src/pages/public/HomePage.tsx`
+5. `README.md`
 
 ## Checks for the owner
 
