@@ -355,9 +355,9 @@ export function AdminShipmentsPage() {
                     <tr
                       key={item.id}
                       aria-selected={isSelected || undefined}
-                      className={`h-(--size-row) ${isSelected ? 'border-l-4 border-l-ink bg-ground/40' : ''}`}
+                      className={`h-(--size-row) hover:bg-ground/60 ${isSelected ? 'border-l-4 border-l-ink bg-ground/60' : ''}`}
                     >
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => openPanel(item.id)}
@@ -366,16 +366,16 @@ export function AdminShipmentsPage() {
                           <TrackingNumber value={item.trackingNumber} />
                         </button>
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2 whitespace-nowrap">
                         <StatusTag status={item.status} />
                       </td>
-                      <td className="px-3 py-2">{item.customer.name}</td>
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2 whitespace-nowrap">{item.customer.name}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">
                         {item.senderCity} to {item.receiverCity}
                       </td>
-                      <td className="px-3 py-2">{item.driver ? item.driver.name : 'None'}</td>
-                      <td className="px-3 py-2 tabular-nums">{formatDateIst(item.createdAt)}</td>
-                      <td className="px-3 py-2 tabular-nums">
+                      <td className="px-3 py-2 whitespace-nowrap">{item.driver ? item.driver.name : 'None'}</td>
+                      <td className="px-3 py-2 tabular-nums whitespace-nowrap">{formatDateIst(item.createdAt)}</td>
+                      <td className="px-3 py-2 tabular-nums whitespace-nowrap">
                         {formatDateIst(item.expectedDeliveryAt)}
                         {item.isDelayed && (
                           <span className="ml-2 text-danger font-medium">Delayed</span>

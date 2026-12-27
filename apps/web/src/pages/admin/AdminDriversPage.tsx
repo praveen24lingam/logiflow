@@ -148,12 +148,12 @@ export function AdminDriversPage() {
               </thead>
               <tbody className="divide-y divide-rule">
                 {driversQuery.data.items.map((driver) => (
-                  <tr key={driver.id} className="h-(--size-row)">
-                    <td className="px-4 py-2 font-medium">{driver.name}</td>
-                    <td className="px-4 py-2 tabular-nums">{formatPhone(driver.phone)}</td>
-                    <td className="px-4 py-2">{driver.vehicleType === 'BIKE' ? 'Bike' : 'Van'}</td>
-                    <td className="px-4 py-2 tabular-nums">{driver.vehicleNumber}</td>
-                    <td className="px-4 py-2">
+                  <tr key={driver.id} className="h-(--size-row) hover:bg-ground/60">
+                    <td className="px-4 py-2 font-medium whitespace-nowrap">{driver.name}</td>
+                    <td className="px-4 py-2 tabular-nums whitespace-nowrap">{formatPhone(driver.phone)}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">{driver.vehicleType === 'BIKE' ? 'Bike' : 'Van'}</td>
+                    <td className="px-4 py-2 tabular-nums whitespace-nowrap">{driver.vehicleNumber}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">
                       {driver.activeShipment ? (
                         <div className="flex items-center gap-2">
                           <Link

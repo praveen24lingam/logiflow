@@ -66,3 +66,20 @@
     transition-duration: 0ms !important;
   }
 }
+
+.driver-action-bar {
+  padding-bottom: max(calc(var(--spacing) * 4), env(safe-area-inset-bottom));
+}
+
+.panel-slide-in {
+  animation: panel-enter var(--duration-panel) ease-out;
+}
+
+@keyframes panel-enter {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

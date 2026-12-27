@@ -13,19 +13,35 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
 
   const onBookingScreen = location.pathname === '/shipments/new';
 
+  const navLinkClass = (path: string) => {
+    const active =
+      location.pathname === path || (path !== '/' && location.pathname.startsWith(`${path}/`));
+    return `min-h-(--size-tap) inline-flex items-center text-ink underline underline-offset-4 ${
+      active ? 'font-semibold decoration-2' : 'font-normal decoration-1 hover:decoration-2'
+    }`;
+  };
+
   return (
-    <header className="bg-paper border-b-2 border-ink print:hidden">
+    <header className="bg-paper border-b-2 border-ink print:hidden sticky top-0 z-30">
       <div className="max-w-(--size-sheet) mx-auto px-4 lg:px-8 py-2 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Link to="/" className="font-label text-2xl font-semibold text-ink no-underline">
+        <Link to="/" className="font-label text-2xl font-semibold text-ink no-underline shrink-0">
           LogiFlow
         </Link>
 
         {!user && (
           <nav aria-label="Main" className="flex items-center gap-5 ml-auto">
-            <Link to="/login" className="link-quiet min-h-(--size-tap) inline-flex items-center">
+            <Link
+              to="/login"
+              aria-current={location.pathname === '/login' ? 'page' : undefined}
+              className={navLinkClass('/login')}
+            >
               Sign in
             </Link>
-            <Link to="/register" className="link-quiet min-h-(--size-tap) inline-flex items-center">
+            <Link
+              to="/register"
+              aria-current={location.pathname === '/register' ? 'page' : undefined}
+              className={navLinkClass('/register')}
+            >
               Register
             </Link>
           </nav>
@@ -33,11 +49,19 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
 
         {user?.role === 'CUSTOMER' && (
           <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 w-full lg:w-auto lg:ml-auto">
-            <Link to="/shipments" className="link-quiet min-h-(--size-tap) inline-flex items-center">
+            <Link
+              to="/shipments"
+              aria-current={location.pathname === '/shipments' ? 'page' : undefined}
+              className={navLinkClass('/shipments')}
+            >
               Shipments
             </Link>
             {onBookingScreen ? (
-              <Link to="/shipments/new" className="link-quiet min-h-(--size-tap) inline-flex items-center">
+              <Link
+                to="/shipments/new"
+                aria-current="page"
+                className={navLinkClass('/shipments/new')}
+              >
                 Book a shipment
               </Link>
             ) : (
@@ -48,14 +72,16 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
                 Book a shipment
               </Link>
             )}
-            <span className="text-sm text-muted ml-auto lg:ml-2">{user.name}</span>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0"
-            >
-              Sign out
-            </button>
+            <div className="flex items-center gap-4 ml-auto lg:ml-2">
+              <span className="text-sm text-muted truncate max-w-40">{user.name}</span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap"
+              >
+                Sign out
+              </button>
+            </div>
           </nav>
         )}
 
@@ -75,49 +101,63 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
             >
               <Link
                 to="/admin/shipments"
+                aria-current={location.pathname === '/admin/shipments' ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="link-quiet min-h-(--size-tap) inline-flex items-center"
+                className={navLinkClass('/admin/shipments')}
               >
                 Shipments
               </Link>
               <Link
                 to="/admin/drivers"
+                aria-current={location.pathname === '/admin/drivers' ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="link-quiet min-h-(--size-tap) inline-flex items-center"
+                className={navLinkClass('/admin/drivers')}
               >
                 Drivers
               </Link>
-              <span className="text-sm text-muted lg:ml-2">{user.name}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onSignOut();
-                }}
-                className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0 self-start lg:self-auto"
-              >
-                Sign out
-              </button>
+              <div className="flex items-center gap-4 lg:ml-2 border-t border-rule pt-2 mt-1 lg:border-0 lg:pt-0 lg:mt-0">
+                <span className="text-sm text-muted truncate max-w-40">{user.name}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onSignOut();
+                  }}
+                  className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap"
+                >
+                  Sign out
+                </button>
+              </div>
             </nav>
           </>
         )}
 
         {user?.role === 'DRIVER' && (
           <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 w-full lg:w-auto lg:ml-auto">
-            <Link to="/driver" className="link-quiet min-h-(--size-tap) inline-flex items-center">
+            <Link
+              to="/driver"
+              aria-current={location.pathname === '/driver' ? 'page' : undefined}
+              className={navLinkClass('/driver')}
+            >
               Current delivery
             </Link>
-            <Link to="/driver/history" className="link-quiet min-h-(--size-tap) inline-flex items-center">
+            <Link
+              to="/driver/history"
+              aria-current={location.pathname === '/driver/history' ? 'page' : undefined}
+              className={navLinkClass('/driver/history')}
+            >
               History
             </Link>
-            <span className="text-sm text-muted ml-auto lg:ml-2">{user.name}</span>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0"
-            >
-              Sign out
-            </button>
+            <div className="flex items-center gap-4 ml-auto lg:ml-2">
+              <span className="text-sm text-muted truncate max-w-36">{user.name}</span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="link-quiet min-h-(--size-tap) inline-flex items-center cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap"
+              >
+                Sign out
+              </button>
+            </div>
           </nav>
         )}
       </div>

@@ -27,6 +27,8 @@
 
 .waybill-number {
   order: 2;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .waybill-stub {
@@ -100,6 +102,7 @@
   white-space: nowrap;
   word-spacing: -0.04em;
   padding-block: calc(var(--spacing) * 2);
+  max-width: 100%;
 }
 
 .route-cities {

@@ -168,19 +168,19 @@ export function CustomerShipmentsPage() {
               </thead>
               <tbody className="divide-y divide-rule">
                 {query.data.items.map((item) => (
-                  <tr key={item.id} className="h-(--size-row)">
-                    <td className="px-4 py-2">
+                  <tr key={item.id} className="h-(--size-row) hover:bg-ground/60">
+                    <td className="px-4 py-2 whitespace-nowrap">
                       <Link to={`/shipments/${item.id}`} className="link-quiet font-medium">
                         <TrackingNumber value={item.trackingNumber} />
                       </Link>
                     </td>
-                    <td className="px-4 py-2">{item.receiverName}</td>
-                    <td className="px-4 py-2">{item.receiverCity}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2 whitespace-nowrap">{item.receiverName}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">{item.receiverCity}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">
                       <StatusTag status={item.status} />
                     </td>
-                    <td className="px-4 py-2 tabular-nums">{formatDateIst(item.createdAt)}</td>
-                    <td className="px-4 py-2 tabular-nums">
+                    <td className="px-4 py-2 tabular-nums whitespace-nowrap">{formatDateIst(item.createdAt)}</td>
+                    <td className="px-4 py-2 tabular-nums whitespace-nowrap">
                       {formatDateIst(item.expectedDeliveryAt)}
                       {item.isDelayed && (
                         <span className="ml-2 text-danger font-medium">Delayed</span>

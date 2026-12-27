@@ -121,7 +121,7 @@ export function DriverCurrentPage() {
     shipment?.status === 'ASSIGNED' ? shipment.sender : shipment?.receiver ?? null;
 
   return (
-    <div className="max-w-md mx-auto flex flex-col gap-4 pb-24">
+    <div className="max-w-md mx-auto flex flex-col gap-4 pb-36 lg:pb-8">
       <h1 className="font-label text-2xl font-semibold text-ink sr-only">Current delivery</h1>
 
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
@@ -199,7 +199,7 @@ export function DriverCurrentPage() {
             </div>
           </article>
 
-          <div className="fixed inset-x-0 bottom-0 p-4 bg-paper border-t-2 border-ink lg:static lg:p-0 lg:bg-transparent lg:border-0">
+          <div className="driver-action-bar fixed inset-x-0 bottom-0 px-4 pt-3 bg-paper border-t-2 border-ink lg:static lg:p-0 lg:bg-transparent lg:border-0">
             <div className="max-w-md mx-auto flex flex-col gap-2">
               {!confirming ? (
                 <Button

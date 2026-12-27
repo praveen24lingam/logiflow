@@ -36,9 +36,9 @@ export function SidePanel({ open, title, onClose, children }: SidePanelProps) {
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-40 flex justify-end bg-ink/30 lg:bg-transparent lg:pointer-events-none"
+      className="fixed inset-0 lg:top-16 z-40 flex justify-end bg-ink/40 lg:bg-transparent lg:pointer-events-none"
     >
-      <div className="pointer-events-auto w-full lg:w-(--size-panel) h-full bg-paper border-l-2 border-ink shadow-panel flex flex-col overflow-y-auto">
+      <div className="panel-slide-in pointer-events-auto w-full lg:w-(--size-panel) h-full bg-paper border-l-2 border-ink shadow-panel flex flex-col overflow-y-auto">
         <div className="flex items-center justify-between gap-4 p-4 border-b border-ink sticky top-0 bg-paper z-10">
           <h2 className="font-label text-xl font-semibold text-ink">{title}</h2>
           <button
