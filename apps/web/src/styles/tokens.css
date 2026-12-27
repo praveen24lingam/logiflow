@@ -83,6 +83,7 @@
   --size-tap-driver: 4.5rem;    /* 72px, the driver's main button */
   --size-row: 2.75rem;          /* 44px, admin table row */
   --size-sheet: 75rem;          /* 1200px, widest waybill */
+  --size-layout: 90rem;         /* 1440px, desktop app shell width */
   --size-stub: 19rem;           /* 304px, waybill stub */
   --size-panel: 26rem;          /* 416px, admin side panel */
   --size-form: 45rem;           /* 720px, widest form */

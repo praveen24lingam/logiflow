@@ -31,7 +31,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <AppHeader user={user} onSignOut={handleSignOut} />
       <main
         id="main-content"
-        className="w-full max-w-(--size-sheet) mx-auto px-4 lg:px-8 pt-4 lg:pt-6 pb-16 flex-1"
+        className="w-full max-w-(--size-layout) mx-auto px-4 lg:px-6 pt-4 lg:pt-6 pb-16 flex-1"
       >
         <DemoNote />
         {waking.active ? (

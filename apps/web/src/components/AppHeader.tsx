@@ -25,7 +25,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
 
   return (
     <header className="bg-signal border-b-2 border-ink text-ink print:hidden sticky top-0 z-30">
-      <div className="max-w-(--size-sheet) mx-auto px-4 lg:px-8 py-2 min-h-16 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className="w-full max-w-(--size-layout) mx-auto px-4 lg:px-6 py-2 min-h-16 flex flex-wrap items-center gap-x-6 gap-y-2">
         <Link
           to="/"
           className="font-label text-2xl font-semibold text-ink no-underline shrink-0 tracking-tight inline-flex items-center gap-2"

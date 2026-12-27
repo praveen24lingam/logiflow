@@ -43,7 +43,7 @@ export function Waybill({
         : formatDateIst(shipment.expectedDeliveryAt);
 
   return (
-    <article className="waybill">
+    <article className="waybill max-w-(--size-sheet) mx-auto">
       <div className="waybill-sheet">
         <div className="waybill-head">
           <span>Shipment waybill</span>
