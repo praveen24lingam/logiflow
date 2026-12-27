@@ -83,3 +83,16 @@
     transform: translateX(0);
   }
 }
+
+.shipments-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 4);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .shipments-split {
+    grid-template-columns: minmax(0, 1fr) var(--size-panel);
+  }
+}

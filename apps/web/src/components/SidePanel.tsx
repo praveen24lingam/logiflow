@@ -4,10 +4,17 @@ export interface SidePanelProps {
   open: boolean;
   title: string;
   onClose: () => void;
+  inlineOnDesktop?: boolean;
   children: ReactNode;
 }
 
-export function SidePanel({ open, title, onClose, children }: SidePanelProps) {
+export function SidePanel({
+  open,
+  title,
+  onClose,
+  inlineOnDesktop = false,
+  children,
+}: SidePanelProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -31,15 +38,22 @@ export function SidePanel({ open, title, onClose, children }: SidePanelProps) {
 
   if (!open) return null;
 
+  const wrapperClass = inlineOnDesktop
+    ? 'fixed inset-0 z-40 flex justify-end bg-ink/40 lg:static lg:inset-auto lg:z-auto lg:block lg:bg-transparent'
+    : 'fixed inset-0 lg:top-16 z-40 flex justify-end bg-ink/40 lg:bg-transparent lg:pointer-events-none';
+
+  const panelClass = inlineOnDesktop
+    ? 'panel-slide-in w-full h-full bg-paper border-l-2 border-ink shadow-panel flex flex-col overflow-y-auto lg:w-full lg:h-auto lg:border lg:border-ink lg:shadow-none lg:sticky lg:top-20 lg:overflow-visible'
+    : 'panel-slide-in pointer-events-auto w-full lg:w-(--size-panel) h-full bg-paper border-l-2 border-ink shadow-panel flex flex-col overflow-y-auto';
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="fixed inset-0 lg:top-16 z-40 flex justify-end bg-ink/40 lg:bg-transparent lg:pointer-events-none"
-    >
-      <div className="panel-slide-in pointer-events-auto w-full lg:w-(--size-panel) h-full bg-paper border-l-2 border-ink shadow-panel flex flex-col overflow-y-auto">
-        <div className="flex items-center justify-between gap-4 p-4 border-b border-ink sticky top-0 bg-paper z-10">
+    <div role="dialog" aria-modal={inlineOnDesktop ? undefined : 'true'} aria-label={title} className={wrapperClass}>
+      <div className={panelClass}>
+        <div
+          className={`flex items-center justify-between gap-4 p-4 border-b border-ink bg-paper z-10 ${
+            inlineOnDesktop ? 'sticky top-0 lg:static' : 'sticky top-0'
+          }`}
+        >
           <h2 className="font-label text-xl font-semibold text-ink">{title}</h2>
           <button
             ref={closeButtonRef}

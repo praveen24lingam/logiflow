@@ -206,6 +206,8 @@ export function AdminShipmentsPage() {
   const freeDrivers = driversQuery.data?.items.filter((d) => !d.activeShipment) ?? [];
   const chosenDriver = driversQuery.data?.items.find((d) => d.id === selectedDriverId);
 
+  const hasPanel = Boolean(selectedId);
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
@@ -225,85 +227,93 @@ export function AdminShipmentsPage() {
         </div>
       </div>
 
-      <section
-        aria-label="Filters"
-        className={`${filtersOpen ? 'grid' : 'hidden'} lg:grid bg-paper border border-rule p-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 items-end`}
-      >
-        <div className="lg:col-span-2">
-          <Field id="admin-search" label="Tracking number, or receiver name starts with">
-            <TextInput
-              id="admin-search"
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-          </Field>
-        </div>
-
-        <Field id="admin-status" label="Status">
-          <Select
-            id="admin-status"
-            value={status}
-            onChange={(e) => setFilterParam('status', e.target.value)}
+      <div className={hasPanel ? 'shipments-split' : 'flex flex-col gap-4'}>
+        <div className="flex flex-col gap-4 min-w-0">
+          <section
+            aria-label="Filters"
+            className={`${filtersOpen ? 'grid' : 'hidden'} lg:grid bg-paper border border-rule p-4 grid-cols-1 md:grid-cols-2 ${
+              hasPanel ? 'lg:grid-cols-3' : 'lg:grid-cols-6'
+            } gap-3 items-end`}
           >
-            <option value="">All</option>
-            {[...STATUS_ORDER, 'CANCELLED' as const].map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s]}
-              </option>
-            ))}
-          </Select>
-        </Field>
+            <div className={hasPanel ? 'md:col-span-2 lg:col-span-3' : 'lg:col-span-2'}>
+              <Field id="admin-search" label="Tracking number, or receiver name starts with">
+                <TextInput
+                  id="admin-search"
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                />
+              </Field>
+            </div>
 
-        <Field id="admin-driver" label="Driver">
-          <Select
-            id="admin-driver"
-            value={driverId}
-            onChange={(e) => setFilterParam('driverId', e.target.value)}
-          >
-            <option value="">All</option>
-            {driversQuery.data?.items.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
+            <Field id="admin-status" label="Status">
+              <Select
+                id="admin-status"
+                value={status}
+                onChange={(e) => setFilterParam('status', e.target.value)}
+              >
+                <option value="">All</option>
+                {[...STATUS_ORDER, 'CANCELLED' as const].map((s) => (
+                  <option key={s} value={s}>
+                    {STATUS_LABELS[s]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
 
-        <Field id="admin-from" label="Booked from">
-          <TextInput
-            id="admin-from"
-            type="date"
-            value={from}
-            onChange={(e) => setFilterParam('from', e.target.value)}
-          />
-        </Field>
+            <Field id="admin-driver" label="Driver">
+              <Select
+                id="admin-driver"
+                value={driverId}
+                onChange={(e) => setFilterParam('driverId', e.target.value)}
+              >
+                <option value="">All</option>
+                {driversQuery.data?.items.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
 
-        <Field id="admin-to" label="Booked to">
-          <TextInput
-            id="admin-to"
-            type="date"
-            value={to}
-            onChange={(e) => setFilterParam('to', e.target.value)}
-          />
-        </Field>
+            <Field id="admin-from" label="Booked from">
+              <TextInput
+                id="admin-from"
+                type="date"
+                value={from}
+                onChange={(e) => setFilterParam('from', e.target.value)}
+              />
+            </Field>
 
-        <div className="lg:col-span-6 flex flex-wrap items-center justify-between gap-4 pt-1">
-          <label className="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
-            <input
-              type="checkbox"
-              checked={delayed}
-              onChange={(e) => setFilterParam('delayed', e.target.checked ? 'true' : '')}
-            />
-            Delayed only
-          </label>
-          {activeFilterCount > 0 && (
-            <Button variant="quiet" onClick={clearFilters}>
-              Clear filters
-            </Button>
-          )}
-        </div>
-      </section>
+            <Field id="admin-to" label="Booked to">
+              <TextInput
+                id="admin-to"
+                type="date"
+                value={to}
+                onChange={(e) => setFilterParam('to', e.target.value)}
+              />
+            </Field>
+
+            <div
+              className={`${
+                hasPanel ? 'md:col-span-2 lg:col-span-3' : 'lg:col-span-6'
+              } flex flex-wrap items-center justify-between gap-4 pt-1`}
+            >
+              <label className="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={delayed}
+                  onChange={(e) => setFilterParam('delayed', e.target.checked ? 'true' : '')}
+                />
+                Delayed only
+              </label>
+              {activeFilterCount > 0 && (
+                <Button variant="quiet" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              )}
+            </div>
+          </section>
 
       {listQuery.isPending && (
         <div className="bg-paper border border-rule p-4 space-y-3">
@@ -431,15 +441,18 @@ export function AdminShipmentsPage() {
         </>
       )}
 
-      <SidePanel
-        open={Boolean(selectedId)}
-        title={
-          detailQuery.data
-            ? formatTrackingNumber(detailQuery.data.shipment.trackingNumber)
-            : 'Shipment'
-        }
-        onClose={closePanel}
-      >
+        </div>
+
+        <SidePanel
+          open={hasPanel}
+          inlineOnDesktop
+          title={
+            detailQuery.data?.shipment.actions.canAssign
+              ? 'Assign a driver'
+              : 'Shipment details'
+          }
+          onClose={closePanel}
+        >
         {detailQuery.isPending && (
           <div className="space-y-3">
             <Skeleton className="h-6 w-32" />
@@ -568,12 +581,19 @@ export function AdminShipmentsPage() {
                     {detailQuery.data.shipment.driver?.name ?? 'None'}
                   </span>
                 </p>
-                <p>The parcel was collected, so the driver can no longer be changed.</p>
+                <p>
+                  {detailQuery.data.shipment.status === 'CANCELLED'
+                    ? 'This shipment was cancelled, so no driver can be assigned.'
+                    : detailQuery.data.shipment.status === 'DELIVERED'
+                      ? 'This shipment was delivered, so the driver can no longer be changed.'
+                      : 'The parcel was collected, so the driver can no longer be changed.'}
+                </p>
               </div>
             )}
           </>
         )}
-      </SidePanel>
+        </SidePanel>
+      </div>
     </div>
   );
 }

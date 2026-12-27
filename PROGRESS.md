@@ -562,6 +562,23 @@ Files to read, in this order:
 3. `e2e/journey.spec.ts`
 4. `.github/workflows/ci.yml`
 
+## UI & Responsive QA Pass (Home, Admin Shipments, Dashboard)
+
+Finished on: 2026-12-27
+
+What was fixed and visually verified at 1440×900 and 375×812:
+- `AdminShipmentsPage.tsx` + `SidePanel.tsx` (`inlineOnDesktop`) + `base.css` (`.shipments-split`): on desktop (`>=1024px`), opening a shipment renders a true side-by-side split layout with filters/table on the left and a sticky panel on the right — zero overlap on filters or table columns. Removed the duplicate tracking number from the panel header (`"Assign a driver"` / `"Shipment details"`).
+- `AdminShipmentsPage.tsx`: fixed non-assignable copy so `CANCELLED` shipments show `"This shipment was cancelled, so no driver can be assigned."` and `DELIVERED` shipments show `"This shipment was delivered, so the driver can no longer be changed."` instead of `"The parcel was collected…"`.
+- `HomePage.tsx`: aligned demo login rows horizontally on `md+` with full-width buttons (`w-full md:w-auto`) on mobile, and tightened vertical spacing so the entire page (including `"How a shipment moves"` and footer) fits inside `1440×900` with no scrollbar.
+- `AdminDashboardPage.tsx`: tightened spacing and reduced bar chart SVG height slightly (`150` viewBox) so all 6 status counts, the delayed table, and all 14 bars with date labels read cleanly at `1440×900`.
+
+Screenshots visually inspected (`read_file`):
+- `home-1440.png` (no vertical scroll, no horizontal overflow)
+- `home-375.png` (full-width demo buttons, no horizontal overflow)
+- `dashboard-1440.png` (all 14 bars and date labels visible)
+- `shipments-panel-1440.png` (side-by-side split, zero overlap, no duplicate tracking number)
+- `shipments-panel-375.png` (full-width mobile sheet, no horizontal overflow)
+
 ## Checks for the owner
 
 Things that the agent could not check itself. The agent adds a line, and the owner ticks it off.

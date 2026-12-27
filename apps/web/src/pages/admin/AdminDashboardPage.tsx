@@ -69,7 +69,7 @@ export function AdminDashboardPage() {
   const totalDeliveries = data.deliveriesPerDay.reduce((sum, d) => sum + d.count, 0);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="font-label text-2xl font-semibold text-ink">Dashboard</h1>
         <p className="text-sm text-muted tabular-nums">
@@ -169,7 +169,7 @@ export function AdminDashboardPage() {
         ) : (
           <div className="bg-paper border border-ink p-4">
             <svg
-              viewBox="0 0 700 180"
+              viewBox="0 0 700 150"
               className="w-full h-auto block text-ink"
               role="img"
               aria-label="Bar chart of deliveries per day over the last 14 days"
@@ -178,8 +178,8 @@ export function AdminDashboardPage() {
                 const slotWidth = 50;
                 const barWidth = 28;
                 const x = idx * slotWidth + 11;
-                const barHeight = Math.round((entry.count / maxDeliveries) * 120);
-                const y = 140 - barHeight;
+                const barHeight = Math.round((entry.count / maxDeliveries) * 96);
+                const y = 116 - barHeight;
                 const showLabel = idx % 2 === 0;
                 const dayLabel = entry.date.slice(5);
 
@@ -197,7 +197,7 @@ export function AdminDashboardPage() {
                     </text>
                     <text
                       x={x + barWidth / 2}
-                      y={162}
+                      y={136}
                       textAnchor="middle"
                       fontSize="10"
                       fill="var(--color-muted)"

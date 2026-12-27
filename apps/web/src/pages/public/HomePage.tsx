@@ -80,8 +80,8 @@ export function HomePage() {
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start pt-2 lg:pt-6">
+    <div className="flex flex-col gap-6 lg:gap-8">
+      <div className="grid lg:grid-cols-2 gap-6 lg:gap-10 items-start pt-0 lg:pt-2">
         <section className="flex flex-col gap-4 max-w-prose">
           <h1 className="font-label text-3xl font-semibold text-ink">
             Book a parcel, assign a driver, follow it to the door.
@@ -92,7 +92,7 @@ export function HomePage() {
           </p>
         </section>
 
-        <section aria-label="Get started" className="bg-paper border border-ink p-6">
+        <section aria-label="Get started" className="bg-paper border border-ink p-5 lg:p-6">
           {error && (
             <Notice tone="danger" className="mb-4">
               {error}
@@ -104,7 +104,10 @@ export function HomePage() {
               <h2 className="font-label text-xl font-semibold text-ink mb-2">Demo logins</h2>
               <ul className="divide-y divide-rule">
                 {DEMO_LOGINS.map((account) => (
-                  <li key={account.key} className="py-4 flex flex-col gap-2">
+                  <li
+                    key={account.key}
+                    className="py-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4"
+                  >
                     <div>
                       <p className="font-medium text-ink">{account.title}</p>
                       <p className="text-sm text-muted">{account.description}</p>
@@ -115,7 +118,7 @@ export function HomePage() {
                       workingLabel="Signing in…"
                       disabled={signingInKey !== null}
                       onClick={() => void handleDemoLogin(account.key, account.email)}
-                      className="self-start"
+                      className="w-full md:w-auto shrink-0"
                     >
                       {account.button}
                     </Button>
@@ -142,9 +145,9 @@ export function HomePage() {
         </section>
       </div>
 
-      <section className="border-t border-ink pt-8">
-        <h2 className="font-label text-xl font-semibold text-ink mb-6">How a shipment moves</h2>
-        <ol className="grid grid-cols-1 md:grid-cols-5 gap-6">
+      <section className="border-t border-ink pt-6">
+        <h2 className="font-label text-xl font-semibold text-ink mb-4">How a shipment moves</h2>
+        <ol className="grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-6">
           {STEPS.map((step) => (
             <li key={step.status} className="flex flex-col gap-2 border-t-4 border-ink pt-3">
               <div className="flex items-center gap-2 text-ink">
