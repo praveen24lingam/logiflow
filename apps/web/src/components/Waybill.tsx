@@ -51,6 +51,7 @@ export function Waybill({
         </div>
 
         <div className="waybill-number">
+          <p className="text-xs font-medium text-paper/70 mb-1">Tracking number</p>
           <h1 className="waybill-tracking">
             <TrackingNumber value={shipment.trackingNumber} />
           </h1>

@@ -8,29 +8,34 @@
   --font-*: initial;
   --breakpoint-*: initial;
 
-  /* Surfaces and ink — modern enterprise logistics palette */
+  /* Surfaces and ink — enterprise SaaS logistics palette */
   --color-paper: #FFFFFF;
-  --color-ground: #F4F6F9;
-  --color-ink: #0F172A;
+  --color-ground: #F5F7FB;
+  --color-ink: #172033;
+  --color-navy: #172554;
   --color-muted: #64748B;
   --color-rule: #E2E8F0;
   --color-control: #CBD5E1;
 
-  /* Primary brand action (Royal Logistics Blue) */
-  --color-signal: #1D4ED8;
-  --color-signal-press: #1E40AF;
+  /* Brand accent (Royal Blue) */
+  --color-signal: #2563EB;
+  --color-signal-press: #1D4ED8;
   --color-signal-tint: #EFF6FF;
 
-  /* Status: refined accessible text and soft pill tints */
+  /* Semantic colors */
+  --color-warning: #D97706;
+  --color-warning-tint: #FFFBEB;
+
+  /* Status: accessible text and soft pill tints */
   --color-booked: #475569;
   --color-booked-tint: #F1F5F9;
-  --color-assigned: #0E7490;
-  --color-assigned-tint: #ECFEFF;
+  --color-assigned: #0F766E;
+  --color-assigned-tint: #F0FDFA;
   --color-picked-up: #C2410C;
   --color-picked-up-tint: #FFF7ED;
-  --color-in-transit: #1D4ED8;
+  --color-in-transit: #2563EB;
   --color-in-transit-tint: #EFF6FF;
-  --color-delivered: #15803D;
+  --color-delivered: #16A34A;
   --color-delivered-tint: #F0FDF4;
   --color-cancelled: #DC2626;
   --color-cancelled-tint: #FEF2F2;
@@ -39,9 +44,9 @@
   --color-danger: #DC2626;
   --color-danger-tint: #FEF2F2;
 
-  /* Type families — clean modern geometric sans */
-  --font-body: "Barlow", "Arial", sans-serif;
-  --font-label: "Barlow", "Arial", sans-serif;
+  /* Type families — Inter with bundled Barlow fallback */
+  --font-body: "Inter", "Barlow", system-ui, -apple-system, sans-serif;
+  --font-label: "Inter", "Barlow", system-ui, -apple-system, sans-serif;
 
   /* Type sizes, each with its line height */
   --text-xs: 0.75rem;
@@ -66,15 +71,15 @@
   /* Spacing: every step is a multiple of 4px */
   --spacing: 0.25rem;
 
-  /* Corners — crisp modern radii */
+  /* Corners — crisp enterprise SaaS radii */
   --radius-none: 0;
   --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
+  --radius-card: 0.875rem;
   --radius-pill: 9999px;
 
   /* Subtle layered elevation */
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 4px 12px rgb(15 23 42 / 0.04);
-  --shadow-panel: 0 12px 32px rgb(15 23 42 / 0.14);
+  --shadow-card: 0 1px 3px rgb(23 32 51 / 0.06), 0 4px 16px rgb(23 32 51 / 0.04);
+  --shadow-panel: 0 16px 40px rgb(23 32 51 / 0.14);
 
   /* Breakpoints */
   --breakpoint-md: 48rem;

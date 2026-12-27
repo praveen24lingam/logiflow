@@ -3,5 +3,5 @@ export interface SkeletonProps {
 }
 
 export function Skeleton({ className = 'h-5 w-full' }: SkeletonProps) {
-  return <div aria-hidden="true" className={`bg-ground ${className}`.trim()} />;
+  return <div aria-hidden="true" className={`bg-ground rounded-control ${className}`.trim()} />;
 }

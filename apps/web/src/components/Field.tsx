@@ -10,8 +10,8 @@ export interface FieldProps {
 
 export function Field({ id, label, help, error, children }: FieldProps) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-label text-sm font-medium text-muted">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
       </label>
       {children}

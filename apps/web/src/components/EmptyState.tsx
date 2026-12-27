@@ -7,7 +7,7 @@ export interface EmptyStateProps {
 
 export function EmptyState({ message, action }: EmptyStateProps) {
   return (
-    <div className="bg-paper border border-rule p-6 flex flex-col items-start gap-4">
+    <div className="bg-paper border border-rule rounded-card shadow-card p-8 flex flex-col items-start gap-4">
       <p className="text-base text-ink">{message}</p>
       {action}
     </div>

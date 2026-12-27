@@ -9,16 +9,16 @@ export interface NoticeProps {
 }
 
 const TONE_CLASSES: Record<NoticeTone, string> = {
-  info: 'border-ink',
-  danger: 'border-danger',
-  success: 'border-delivered',
+  info: 'border-l-signal bg-signal-tint text-ink',
+  danger: 'border-l-danger bg-danger-tint text-ink',
+  success: 'border-l-delivered bg-delivered-tint text-ink',
 };
 
 export function Notice({ tone = 'info', children, className = '' }: NoticeProps) {
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={`bg-paper border-l-4 ${TONE_CLASSES[tone]} p-4 max-w-prose ${className}`.trim()}
+      className={`border border-rule border-l-4 rounded-control ${TONE_CLASSES[tone]} p-4 text-sm max-w-prose ${className}`.trim()}
     >
       {children}
     </div>

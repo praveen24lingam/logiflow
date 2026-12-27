@@ -12,7 +12,7 @@ export function Select({
   children,
   ...props
 }: SelectProps) {
-  const borderClass = hasError ? 'border-2 border-danger' : 'border border-control';
+  const borderClass = hasError ? 'border-2 border-danger' : 'border border-control hover:border-muted';
   const describedBy = hasError && id ? `${id}-error` : props['aria-describedby'];
 
   return (
@@ -21,7 +21,7 @@ export function Select({
         id={id}
         aria-invalid={hasError || undefined}
         aria-describedby={describedBy}
-        className={`w-full appearance-none min-h-(--size-tap) pl-3 pr-10 py-2 bg-paper text-ink text-base rounded-control ${borderClass} disabled:bg-ground disabled:text-muted ${className}`.trim()}
+        className={`w-full appearance-none min-h-(--size-tap) pl-3.5 pr-10 py-2 bg-paper text-ink text-sm md:text-base rounded-control transition-colors ${borderClass} disabled:bg-ground disabled:text-muted ${className}`.trim()}
         {...props}
       >
         {children}

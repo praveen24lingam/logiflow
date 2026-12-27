@@ -132,26 +132,63 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-(--size-auth) mt-2 lg:mt-8">
-      <section className="bg-paper border border-rule rounded-card shadow-card overflow-hidden">
-        <div className="bg-paper border-b border-rule px-6 py-5">
-          <h1 className="text-2xl font-semibold text-ink">Register</h1>
-          <p className="text-sm text-muted mt-1">Create a customer account to book and track parcels.</p>
-        </div>
+    <div className="mx-auto w-full max-w-(--size-auth) mt-2 lg:mt-6">
+      <section className="bg-paper border border-rule rounded-card shadow-card overflow-hidden grid lg:grid-cols-12">
+        <aside className="lg:col-span-5 bg-navy text-paper p-6 lg:p-10 flex flex-col justify-between gap-8">
+          <div className="flex flex-col gap-6">
+            <div className="inline-flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center justify-center w-9 h-9 bg-signal text-paper text-sm font-bold rounded-control"
+              >
+                LF
+              </span>
+              <span className="text-xl font-semibold tracking-tight">LogiFlow</span>
+            </div>
 
-        {formError && (
-          <div className="px-4 lg:px-6 pt-4 lg:pt-6">
-            <Notice tone="danger">{formError}</Notice>
+            <div className="flex flex-col gap-3">
+              <h2 className="text-2xl font-semibold tracking-tight text-paper">
+                Create your customer account.
+              </h2>
+              <p className="text-sm text-paper/75">
+                Book parcels in seconds, download scannable barcode waybills, and track every step
+                from pickup to delivery.
+              </p>
+            </div>
           </div>
-        )}
 
-        <div className="grid lg:grid-cols-2">
+          <ul className="flex flex-col gap-3 border-t border-paper/15 pt-5 text-xs text-paper/80">
+            <li className="flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+              <span>Book parcels with sender, receiver &amp; weight details</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+              <span>Follow live status updates on a printable waybill</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+              <span>Cancel anytime before the driver collects the parcel</span>
+            </li>
+          </ul>
+        </aside>
+
+        <div className="lg:col-span-7 p-6 lg:p-10 flex flex-col justify-center gap-5">
+          <div>
+            <h1 className="text-2xl font-semibold text-ink tracking-tight">Register</h1>
+            <p className="text-sm text-muted mt-1">
+              Get started with your LogiFlow customer account.
+            </p>
+          </div>
+
+          {formError && <Notice tone="danger" className="max-w-none">{formError}</Notice>}
+
           <form
             onSubmit={(event) => {
               void handleSubmit(event);
             }}
             noValidate
-            className="p-6 lg:p-8 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-rule"
+            className="flex flex-col gap-4"
           >
             <Field id="register-name" label="Full name" error={errors.name}>
               <TextInput
@@ -232,32 +269,18 @@ export function RegisterPage() {
 
             <p className="text-sm text-muted pt-1">
               Already have an account?{' '}
-              <Link to="/login" className="link-quiet">
+              <Link to="/login" className="text-signal font-medium no-underline hover:underline">
                 Sign in
               </Link>
             </p>
           </form>
 
-          <aside className="p-4 lg:p-8 flex flex-col justify-between gap-6">
-            <div className="flex flex-col gap-4">
-              <h2 className="font-label text-xl font-semibold text-ink">Customer account</h2>
-              <p className="text-base text-ink">
-                With a customer account you can book parcels, track each step on a waybill, and
-                cancel before pickup.
-              </p>
-              <ul className="divide-y divide-rule border-t border-b border-rule text-sm text-muted">
-                <li className="py-3">Book a parcel with sender, receiver, and weight details</li>
-                <li className="py-3">Follow live status updates on a printable waybill</li>
-                <li className="py-3">Cancel before the driver collects the parcel</li>
-              </ul>
-            </div>
-            {DEMO_MODE && (
-              <div className="bg-ground border border-rule border-l-4 border-l-ink p-4 text-sm text-ink">
-                This is a public demo. Anyone who uses the demo admin login can see what you enter.
-                Use made-up details.
-              </div>
-            )}
-          </aside>
+          {DEMO_MODE && (
+            <Notice tone="info" className="max-w-none">
+              This is a public demo. Anyone who uses the demo admin login can see what you enter.
+              Use made-up details.
+            </Notice>
+          )}
         </div>
       </section>
     </div>

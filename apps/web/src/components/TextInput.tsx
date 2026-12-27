@@ -10,7 +10,7 @@ export function TextInput({
   id,
   ...props
 }: TextInputProps) {
-  const borderClass = hasError ? 'border-2 border-danger' : 'border border-control';
+  const borderClass = hasError ? 'border-2 border-danger' : 'border border-control hover:border-muted';
   const describedBy = hasError && id ? `${id}-error` : props['aria-describedby'];
 
   return (
@@ -18,7 +18,7 @@ export function TextInput({
       id={id}
       aria-invalid={hasError || undefined}
       aria-describedby={describedBy}
-      className={`w-full min-h-(--size-tap) px-3 py-2 bg-paper text-ink text-base rounded-control ${borderClass} disabled:bg-ground disabled:text-muted ${className}`.trim()}
+      className={`w-full min-h-(--size-tap) px-3.5 py-2 bg-paper text-ink text-sm md:text-base rounded-control transition-colors placeholder:text-muted ${borderClass} disabled:bg-ground disabled:text-muted ${className}`.trim()}
       {...props}
     />
   );
