@@ -80,8 +80,8 @@ export function HomePage() {
   };
 
   return (
-    <div className="flex flex-col gap-8 lg:gap-10">
-      <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center pt-2 lg:pt-6">
+    <div className="flex flex-col gap-6">
+      <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center pt-1 lg:pt-3">
         <section className="lg:col-span-7 flex flex-col gap-5 max-w-2xl">
           <span className="self-start inline-flex items-center px-3 py-1 rounded-pill bg-signal-tint text-signal text-xs font-semibold">
             Shipment &amp; Delivery Platform
@@ -112,7 +112,7 @@ export function HomePage() {
 
         <section
           aria-label="Get started"
-          className="lg:col-span-5 bg-paper border border-rule rounded-card shadow-card p-6"
+          className="lg:col-span-5 bg-paper border border-rule rounded-card shadow-card p-5"
         >
           {error && (
             <Notice tone="danger" className="mb-4">
@@ -171,8 +171,8 @@ export function HomePage() {
         </section>
       </div>
 
-      <section className="bg-paper border border-rule rounded-card shadow-card p-6">
-        <h2 className="text-lg font-semibold text-ink mb-5">How a shipment moves</h2>
+      <section className="bg-paper border border-rule rounded-card shadow-card p-5">
+        <h2 className="text-base font-semibold text-ink mb-4">How a shipment moves</h2>
         <ol className="grid grid-cols-1 md:grid-cols-5 gap-6">
           {STEPS.map((step, index) => (
             <li key={step.status} className="flex flex-col gap-2">

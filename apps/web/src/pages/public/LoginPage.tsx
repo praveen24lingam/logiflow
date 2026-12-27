@@ -131,10 +131,10 @@ export function LoginPage() {
   const showDemoColumn = DEMO_MODE && Boolean(DEMO_PASSWORD);
 
   return (
-    <div className="mx-auto w-full max-w-(--size-auth) mt-2 lg:mt-6">
+    <div className="mx-auto w-full max-w-(--size-auth) mt-1 lg:mt-2">
       <section className="bg-paper border border-rule rounded-card shadow-card overflow-hidden grid lg:grid-cols-12">
         {/* Left Enterprise Branding Panel */}
-        <aside className="lg:col-span-5 bg-navy text-paper p-6 lg:p-10 flex flex-col justify-between gap-8">
+        <aside className="lg:col-span-5 bg-navy text-paper p-6 lg:p-8 flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-6">
             <div className="inline-flex items-center gap-2.5">
               <span
@@ -205,7 +205,7 @@ export function LoginPage() {
         </aside>
 
         {/* Right Sign-in Form Panel */}
-        <div className="lg:col-span-7 p-6 lg:p-10 flex flex-col justify-center gap-6">
+        <div className="lg:col-span-7 p-6 lg:p-8 flex flex-col justify-center gap-4">
           <div>
             <h1 className="text-2xl font-semibold text-ink tracking-tight">Sign in</h1>
             <p className="text-sm text-muted mt-1">
@@ -225,7 +225,7 @@ export function LoginPage() {
               void handleSubmit(event);
             }}
             noValidate
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3"
           >
             <Field id="login-email" label="Email address" error={fieldErrors.email}>
               <TextInput
@@ -332,13 +332,13 @@ export function LoginPage() {
           </form>
 
           {showDemoColumn && (
-            <section aria-label="Try a demo login" className="border-t border-rule pt-5">
-              <h2 className="text-xs font-semibold text-muted mb-3">Quick demo access</h2>
+            <section aria-label="Try a demo login" className="border-t border-rule pt-4">
+              <h2 className="text-xs font-semibold text-muted mb-2.5">Quick demo access</h2>
               <ul className="divide-y divide-rule border border-rule rounded-control overflow-hidden">
                 {DEMO_ACCOUNTS.map((account) => (
                   <li
                     key={account.key}
-                    className="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-ground/50"
+                    className="px-3.5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2 bg-ground/50"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-ink">{account.role}</p>
@@ -352,7 +352,7 @@ export function LoginPage() {
                       onClick={() => {
                         void handleDemoLogin(account.key, account.email);
                       }}
-                      className="w-full sm:w-auto shrink-0 whitespace-nowrap text-sm"
+                      className="w-full md:w-auto shrink-0 whitespace-nowrap text-sm"
                     >
                       {account.label}
                     </Button>

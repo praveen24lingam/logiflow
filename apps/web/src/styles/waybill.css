@@ -101,13 +101,13 @@
 
 .waybill-tracking {
   font-family: var(--font-label);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--text-tracking);
   line-height: var(--text-tracking--line-height);
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  word-spacing: -0.04em;
-  padding-block: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 1);
   max-width: 100%;
 }
 
