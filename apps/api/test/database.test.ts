@@ -50,7 +50,7 @@ describe('database foundation', () => {
     await db.collection('shipments').deleteMany({});
   });
 
-  it('ensureDatabase is idempotent and does not create notifications in Version 1', async () => {
+  it('ensureDatabase is idempotent and creates all Version 2 collections including notifications', async () => {
     const db = mongoose.connection.db;
     if (!db) throw new Error('Database not connected');
 
@@ -66,9 +66,9 @@ describe('database foundation', () => {
         'auditLogs',
         'idempotencyKeys',
         'refreshTokens',
+        'notifications',
       ]),
     );
-    expect(names).not.toContain('notifications');
   });
 
   it('creates all required indexes with exact options', async () => {

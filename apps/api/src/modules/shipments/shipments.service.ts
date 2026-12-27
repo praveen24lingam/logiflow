@@ -1,15 +1,18 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { withTransaction } from '../../db/withTransaction.js';
+import { buildShipmentEmail } from '../../email/templates.js';
 import { calculateExpectedDeliveryAt, istDayRange } from '../../lib/dates.js';
 import { AppError } from '../../lib/errors.js';
 import { generateTrackingNumber } from '../../lib/trackingNumber.js';
 import type { SignedInUser } from '../../middleware/requireAuth.js';
 import { AuditLog } from '../../models/AuditLog.js';
 import { IdempotencyKey } from '../../models/IdempotencyKey.js';
+import { Notification } from '../../models/Notification.js';
 import { Shipment, type ShipmentDoc } from '../../models/Shipment.js';
 import { TrackingEvent, type TrackingEventDoc } from '../../models/TrackingEvent.js';
 import { User, type UserDoc } from '../../models/User.js';
+import { tryEnqueueEmail } from '../../queue/emailQueue.js';
 import {
   type CustomerSummary,
   type DriverSummary,
@@ -44,15 +47,22 @@ function hashRequestBody(input: CreateShipmentInput): string {
   return crypto.createHash('sha256').update(JSON.stringify(input)).digest('hex');
 }
 
+function getEmailMaxAttempts(): number {
+  const parsed = Number.parseInt(process.env.EMAIL_MAX_ATTEMPTS ?? '5', 10);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : 5;
+}
+
 function buildBooking(
   input: CreateShipmentInput,
   user: SignedInUser,
+  customerEmail: string,
   isDemo: boolean,
   requestId: string,
 ) {
   const now = new Date();
   const shipmentId = new mongoose.Types.ObjectId();
   const trackingEventId = new mongoose.Types.ObjectId();
+  const notificationId = new mongoose.Types.ObjectId();
   const userId = new mongoose.Types.ObjectId(user.id);
   const trackingNumber = generateTrackingNumber();
   const expectedDeliveryAt = calculateExpectedDeliveryAt(
@@ -108,6 +118,33 @@ function buildBooking(
     createdAt: now,
   };
 
+  const email = buildShipmentEmail({
+    status: 'BOOKED',
+    trackingNumber,
+    customerName: user.name,
+    receiverName: input.receiver.name,
+    receiverCity: input.receiver.city,
+  });
+
+  const maxAttempts = getEmailMaxAttempts();
+  const notification = {
+    _id: notificationId,
+    shipmentId,
+    trackingNumber,
+    type: email.type,
+    toEmail: customerEmail,
+    subject: email.subject,
+    body: email.body,
+    status: 'PENDING' as const,
+    attempts: 0,
+    maxAttempts,
+    lockedUntil: null,
+    lastError: null,
+    deliveryMode: null,
+    sentAt: null,
+    isDemo,
+  };
+
   const response = toShipmentDetail(
     shipment,
     [trackingEvent],
@@ -117,7 +154,7 @@ function buildBooking(
     now,
   );
 
-  return { now, shipment, trackingEvent, auditLog, response };
+  return { now, shipment, trackingEvent, auditLog, notification, maxAttempts, response };
 }
 
 export interface BookShipmentResult {
@@ -141,7 +178,7 @@ export async function bookShipment(
   const requestHash = hashRequestBody(input);
 
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const booking = buildBooking(input, user, userDoc.isDemo, requestId);
+    const booking = buildBooking(input, user, userDoc.email, userDoc.isDemo, requestId);
     try {
       await withTransaction(async (session) => {
         // First write in the transaction: claims the idempotency key atomically.
@@ -161,8 +198,10 @@ export async function bookShipment(
         await Shipment.create([booking.shipment], { session, timestamps: false });
         await TrackingEvent.create([booking.trackingEvent], { session });
         await AuditLog.create([booking.auditLog], { session });
+        await Notification.create([booking.notification], { session });
       });
 
+      await tryEnqueueEmail(booking.notification._id.toString(), booking.maxAttempts);
       return { status: 201, body: booking.response, replayed: false };
     } catch (error) {
       if (isDuplicateKey(error, 'trackingNumber')) {
@@ -428,6 +467,7 @@ export async function assignDriver(
   const newDriverObjectId = new mongoose.Types.ObjectId(input.driverId);
 
   let updatedShipment: ShipmentDoc | null = null;
+  let queuedNotification: { id: string; maxAttempts: number } | null = null;
 
   try {
     await withTransaction(async (session) => {
@@ -531,6 +571,48 @@ export async function assignDriver(
         ],
         { session },
       );
+
+      // Only the initial assignment creates a notification; reassignments send no email.
+      if (!isReassign) {
+        const customerDoc = await User.findById(shipment.customerId)
+          .session(session)
+          .lean<UserDoc>();
+        if (customerDoc) {
+          const notificationId = new mongoose.Types.ObjectId();
+          const email = buildShipmentEmail({
+            status: 'ASSIGNED',
+            trackingNumber: shipment.trackingNumber,
+            customerName: customerDoc.name,
+            receiverName: shipment.receiver.name,
+            receiverCity: shipment.receiver.city,
+            driverName: newDriver.name,
+          });
+          const maxAttempts = getEmailMaxAttempts();
+          await Notification.create(
+            [
+              {
+                _id: notificationId,
+                shipmentId: shipment._id,
+                trackingNumber: shipment.trackingNumber,
+                type: email.type,
+                toEmail: customerDoc.email,
+                subject: email.subject,
+                body: email.body,
+                status: 'PENDING',
+                attempts: 0,
+                maxAttempts,
+                lockedUntil: null,
+                lastError: null,
+                deliveryMode: null,
+                sentAt: null,
+                isDemo: shipment.isDemo,
+              },
+            ],
+            { session },
+          );
+          queuedNotification = { id: notificationId.toString(), maxAttempts };
+        }
+      }
     });
   } catch (err) {
     if (isOneActiveShipmentViolation(err)) {
@@ -540,6 +622,11 @@ export async function assignDriver(
       throw new AppError('SHIPMENT_CHANGED');
     }
     throw err;
+  }
+
+  if (queuedNotification !== null) {
+    const n = queuedNotification as { id: string; maxAttempts: number };
+    await tryEnqueueEmail(n.id, n.maxAttempts);
   }
 
   if (!updatedShipment) {
@@ -572,6 +659,7 @@ export async function updateDriverShipmentStatus(
   const driverObjectId = new mongoose.Types.ObjectId(driver.id);
 
   let resultShipment: ShipmentDoc | null = null;
+  let queuedNotification: { id: string; maxAttempts: number } | null = null;
 
   await withTransaction(async (session) => {
     const shipment = await Shipment.findOne({
@@ -667,8 +755,51 @@ export async function updateDriverShipmentStatus(
       { session },
     );
 
+    const customerDoc = await User.findById(shipment.customerId)
+      .session(session)
+      .lean<UserDoc>();
+    if (customerDoc) {
+      const notificationId = new mongoose.Types.ObjectId();
+      const email = buildShipmentEmail({
+        status: input.status,
+        trackingNumber: shipment.trackingNumber,
+        customerName: customerDoc.name,
+        receiverName: shipment.receiver.name,
+        receiverCity: shipment.receiver.city,
+      });
+      const maxAttempts = getEmailMaxAttempts();
+      await Notification.create(
+        [
+          {
+            _id: notificationId,
+            shipmentId: shipment._id,
+            trackingNumber: shipment.trackingNumber,
+            type: email.type,
+            toEmail: customerDoc.email,
+            subject: email.subject,
+            body: email.body,
+            status: 'PENDING',
+            attempts: 0,
+            maxAttempts,
+            lockedUntil: null,
+            lastError: null,
+            deliveryMode: null,
+            sentAt: null,
+            isDemo: shipment.isDemo,
+          },
+        ],
+        { session },
+      );
+      queuedNotification = { id: notificationId.toString(), maxAttempts };
+    }
+
     resultShipment = updated;
   });
+
+  if (queuedNotification !== null) {
+    const n = queuedNotification as { id: string; maxAttempts: number };
+    await tryEnqueueEmail(n.id, n.maxAttempts);
+  }
 
   if (!resultShipment) {
     throw new AppError('INTERNAL_ERROR');
@@ -685,6 +816,7 @@ export async function cancelCustomerShipment(
   const customerObjectId = new mongoose.Types.ObjectId(customer.id);
 
   let resultShipment: ShipmentDoc | null = null;
+  let queuedNotification: { id: string; maxAttempts: number } | null = null;
 
   await withTransaction(async (session) => {
     const shipment = await Shipment.findOne({
@@ -774,8 +906,51 @@ export async function cancelCustomerShipment(
       { session },
     );
 
+    const customerDoc = await User.findById(shipment.customerId)
+      .session(session)
+      .lean<UserDoc>();
+    if (customerDoc) {
+      const notificationId = new mongoose.Types.ObjectId();
+      const email = buildShipmentEmail({
+        status: 'CANCELLED',
+        trackingNumber: shipment.trackingNumber,
+        customerName: customerDoc.name,
+        receiverName: shipment.receiver.name,
+        receiverCity: shipment.receiver.city,
+      });
+      const maxAttempts = getEmailMaxAttempts();
+      await Notification.create(
+        [
+          {
+            _id: notificationId,
+            shipmentId: shipment._id,
+            trackingNumber: shipment.trackingNumber,
+            type: email.type,
+            toEmail: customerDoc.email,
+            subject: email.subject,
+            body: email.body,
+            status: 'PENDING',
+            attempts: 0,
+            maxAttempts,
+            lockedUntil: null,
+            lastError: null,
+            deliveryMode: null,
+            sentAt: null,
+            isDemo: shipment.isDemo,
+          },
+        ],
+        { session },
+      );
+      queuedNotification = { id: notificationId.toString(), maxAttempts };
+    }
+
     resultShipment = updated;
   });
+
+  if (queuedNotification !== null) {
+    const n = queuedNotification as { id: string; maxAttempts: number };
+    await tryEnqueueEmail(n.id, n.maxAttempts);
+  }
 
   if (!resultShipment) {
     throw new AppError('INTERNAL_ERROR');

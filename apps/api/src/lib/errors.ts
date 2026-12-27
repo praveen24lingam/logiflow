@@ -35,6 +35,10 @@ const ERROR_DEFINITIONS = {
     status: 404,
     message: 'We could not find this driver.',
   },
+  NOTIFICATION_NOT_FOUND: {
+    status: 404,
+    message: 'We could not find this notification.',
+  },
   ROUTE_NOT_FOUND: {
     status: 404,
     message: 'This endpoint does not exist.',
@@ -54,6 +58,10 @@ const ERROR_DEFINITIONS = {
   INVALID_STATUS_TRANSITION: {
     status: 409,
     message: 'This step is not allowed for the current status.',
+  },
+  NOTIFICATION_NOT_FAILED: {
+    status: 409,
+    message: 'This email is already queued or sent.',
   },
   IDEMPOTENCY_KEY_REUSED: {
     status: 422,

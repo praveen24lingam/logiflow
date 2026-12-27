@@ -2,11 +2,11 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 7 (Notification outbox and email worker) — Version 1 code complete
-**Next step:** Phase 7, task 7.1 (tasks 6.5 and 6.6 are waiting for the owner's Atlas/Render/Vercel accounts)
+**Current phase:** Phase 8 (Failed jobs and sent emails)
+**Next step:** Phase 8, task 8.1
 **Waiting for the owner:**
-- Start Docker Desktop to verify `docker compose up -d --wait` twice and `npm run smoke -- http://localhost:5173`
-- Tasks 6.5 & 6.6: Create MongoDB Atlas, Render, and Vercel accounts and configure secrets per `docs/SETUP.md` (do not paste secrets in chat)
+- Start Docker Desktop to verify `docker compose up -d --wait` twice, Redis-backed sweep/FLUSHALL tests, and `kill -9` crash test
+- Tasks 6.5 & 6.6: Version 1 deployment paused by owner until Version 2 is complete
 
 ## Overview
 
@@ -19,8 +19,8 @@ The coding agent updates this file after every phase. A new session must be able
 | 4 | Driver assignment and status rules | done |
 | 5 | Search, filters and pagination | done |
 | 6 | Seed data, demo logins and Version 1 deployment | waiting for the owner |
-| 7 | Notification outbox and email worker | not started |
-| 8 | Failed jobs and sent emails | not started |
+| 7 | Notification outbox and email worker | done |
+| 8 | Failed jobs and sent emails | in progress |
 | 9 | Audit log screen and dashboard | not started |
 | 10 | Full tests, Swagger and CI | not started |
 | 11 | Final review and Version 2 deployment | not started |
@@ -401,6 +401,50 @@ Files to read, in this order:
 3. `apps/api/test/seed.test.ts`
 4. `apps/web/src/pages/public/HomePage.tsx`
 5. `README.md`
+
+### Phase 7: Notification outbox and email worker
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- Installed `bullmq` and `ioredis` in `apps/api`.
+- Added `Notification` model (`models/Notification.ts`) with unique `{ shipmentId: 1, type: 1 }` and `{ status: 1, createdAt: 1 }` indexes, registered in `db/ensureDatabase.ts`, and added `NOTIFICATION_NOT_FOUND` (404) & `NOTIFICATION_NOT_FAILED` (409) to `lib/errors.ts`.
+- Added `email/templates.ts` (plain-text emails for all 6 statuses) and `email/sendEmail.ts` (DEMO mode for non-owner addresses, REAL delivery via Resend HTTP API with 10s timeout and `Idempotency-Key: notification-<id>`).
+- Added transactional `PENDING` outbox writes inside `bookShipment`, `assignDriver` (initial assign only, NOT reassign), `updateDriverShipmentStatus`, and `cancelCustomerShipment`, with best-effort post-commit `tryEnqueueEmail`.
+- Added `queue/emailQueue.ts`, `worker/processEmail.ts`, `worker/sweep.ts`, `worker/startWorker.ts`, and standalone entry point `worker/main.ts`.
+- Wired V2 env vars into `config/env.ts`, real `queue`/`worker` fields into `GET /api/health`, and graceful shutdown into `server.ts`.
+- Added `test/notifications.test.ts` testing transactional outbox rollback, reassignment skipping, duplicate status skipping, `processEmail` concurrency/locks/DEMO/REAL/5th-attempt/403, and `runOutboxSweep`.
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (42 files scanned)
+- `npm test`: API 12 files passed (44 tests); Web 2 files passed (5 tests)
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: not applicable (Phase 7 is API/worker only).
+
+Known problems:
+- Live Redis integration tests (sweep after `FLUSHALL`) and manual `kill -9` crash test require Docker Desktop running Valkey.
+
+Changes to the documents, and why:
+- Updated `test/database.test.ts` to expect the `notifications` collection now that Version 2 has started.
+
+Next step: Phase 8, task 8.1 (`GET /api/notifications`, retry endpoint, S12 & S13 screens, demo notifications in seed).
+
+In simple words:
+Phase 7 implements the transactional outbox pattern for emails. Every shipment change saves a `PENDING` notification inside the exact same MongoDB transaction as the shipment and audit log, so an email wish can never be lost if Redis is down or the server crashes. A background BullMQ worker claims each record atomically, sends it (or records a demo delivery), retries transient failures with exponential backoff, and marks permanent failures as `FAILED`.
+
+Files to read, in this order:
+1. `apps/api/src/models/Notification.ts`
+2. `apps/api/src/email/sendEmail.ts`
+3. `apps/api/src/queue/emailQueue.ts`
+4. `apps/api/src/worker/processEmail.ts`
+5. `apps/api/src/worker/sweep.ts`
+6. `apps/api/src/worker/startWorker.ts`
+7. `apps/api/test/notifications.test.ts`
 
 ## Checks for the owner
 

@@ -1,6 +1,7 @@
 import mongoose, { type Model } from 'mongoose';
 import { AuditLog } from '../models/AuditLog.js';
 import { IdempotencyKey } from '../models/IdempotencyKey.js';
+import { Notification } from '../models/Notification.js';
 import { RefreshToken } from '../models/RefreshToken.js';
 import { Shipment, shipmentValidator } from '../models/Shipment.js';
 import { TrackingEvent } from '../models/TrackingEvent.js';
@@ -12,13 +13,14 @@ interface CollectionSetup {
   validator?: Record<string, unknown>;
 }
 
-const V1_COLLECTIONS: CollectionSetup[] = [
+const COLLECTIONS: CollectionSetup[] = [
   { model: User, validator: userValidator },
   { model: Shipment, validator: shipmentValidator },
   { model: TrackingEvent },
   { model: AuditLog },
   { model: IdempotencyKey },
   { model: RefreshToken },
+  { model: Notification },
 ];
 
 export async function ensureDatabase(): Promise<void> {
@@ -30,7 +32,7 @@ export async function ensureDatabase(): Promise<void> {
   const existing = await db.listCollections({}, { nameOnly: true }).toArray();
   const existingNames = new Set(existing.map((c) => c.name));
 
-  for (const { model, validator } of V1_COLLECTIONS) {
+  for (const { model, validator } of COLLECTIONS) {
     const name = model.collection.name;
     if (!existingNames.has(name)) {
       await db.createCollection(name, validator ? { validator } : {});

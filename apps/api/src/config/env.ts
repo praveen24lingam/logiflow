@@ -21,6 +21,17 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
+  REDIS_URL: z.string().trim().optional().transform((v) => (v === '' ? undefined : v)),
+  BULLMQ_PREFIX: z.string().trim().min(1).default('logiflow'),
+  RUN_WORKER_IN_API: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+  OUTBOX_SWEEP_SECONDS: z.coerce.number().int().min(10).default(60),
+  EMAIL_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(5),
+  RESEND_API_KEY: z.string().trim().optional().transform((v) => (v === '' ? undefined : v)),
+  EMAIL_FROM: z.string().trim().default('LogiFlow <onboarding@resend.dev>'),
+  REAL_EMAIL_TO: z.string().trim().optional().transform((v) => (v === '' ? undefined : v)),
 });
 
 export type Env = z.infer<typeof envSchema>;
