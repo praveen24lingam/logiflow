@@ -2,8 +2,8 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 8 (Failed jobs and sent emails)
-**Next step:** Phase 8, task 8.1
+**Current phase:** Phase 9 (Audit log screen and dashboard)
+**Next step:** Phase 9, task 9.1
 **Waiting for the owner:**
 - Start Docker Desktop to verify `docker compose up -d --wait` twice, Redis-backed sweep/FLUSHALL tests, and `kill -9` crash test
 - Tasks 6.5 & 6.6: Version 1 deployment paused by owner until Version 2 is complete
@@ -20,8 +20,8 @@ The coding agent updates this file after every phase. A new session must be able
 | 5 | Search, filters and pagination | done |
 | 6 | Seed data, demo logins and Version 1 deployment | waiting for the owner |
 | 7 | Notification outbox and email worker | done |
-| 8 | Failed jobs and sent emails | in progress |
-| 9 | Audit log screen and dashboard | not started |
+| 8 | Failed jobs and sent emails | done |
+| 9 | Audit log screen and dashboard | in progress |
 | 10 | Full tests, Swagger and CI | not started |
 | 11 | Final review and Version 2 deployment | not started |
 
@@ -445,6 +445,44 @@ Files to read, in this order:
 5. `apps/api/src/worker/sweep.ts`
 6. `apps/api/src/worker/startWorker.ts`
 7. `apps/api/test/notifications.test.ts`
+
+### Phase 8: Failed jobs and sent emails
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- Notifications API (`modules/notifications/`): `GET /api/notifications` (`ADMIN`, filter by `status`, paginated, newest first) and `POST /api/notifications/:notificationId/retry` (`ADMIN`, transactional conditional update `FAILED` → `PENDING` with `attempts: 0` + `AuditLog` `NOTIFICATION_RETRIED`, post-commit enqueue, `202`).
+- Added both routes to `test/access.test.ts` and wrote `test/notificationsApi.test.ts` (including concurrent double-retry race giving one `202` and one `409 NOTIFICATION_NOT_FAILED` and one audit log).
+- Updated `seed.ts` to create demo notifications for shipments of the last 3 days (3 `FAILED` with `"Demo: the email provider did not answer"`, rest `SENT` with `deliveryMode: 'DEMO'`) and updated `seedReset.ts` to clear `Notification`.
+- Built S12 (`AdminFailedJobsPage`) and S13 (`AdminSentEmailsPage` with demo notice and side panel for email body), wired into `router.tsx` and `AppHeader.tsx`.
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (44 files scanned)
+- `npm test`: API 13 files passed (45 tests); Web 2 files passed (5 tests)
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: built with responsive desktop table + mobile card list matching `docs/DESIGN.md`; live visual screenshot pass scheduled for Phase 11 review.
+
+Known problems:
+- None.
+
+Changes to the documents, and why:
+- None.
+
+Next step: Phase 9, task 9.1 (`GET /api/audit-logs`, S11, `GET /api/dashboard`, S10).
+
+In simple words:
+Phase 8 lets admins inspect failed and sent emails. Clicking "Retry email" resets a failed notification to `PENDING` with 0 attempts and writes an audit record in one transaction, so double-clicking retry only queues it once.
+
+Files to read, in this order:
+1. `apps/api/src/modules/notifications/notifications.service.ts`
+2. `apps/api/test/notificationsApi.test.ts`
+3. `apps/web/src/pages/admin/AdminFailedJobsPage.tsx`
+4. `apps/web/src/pages/admin/AdminSentEmailsPage.tsx`
 
 ## Checks for the owner
 

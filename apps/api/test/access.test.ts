@@ -148,6 +148,23 @@ const ACCESS_TABLE: AccessRule[] = [
         vehicleNumber: 'KA 05 ZZ 9999',
       }),
   },
+  {
+    method: 'get',
+    path: '/api/notifications',
+    noToken: 401,
+    CUSTOMER: 403,
+    DRIVER: 403,
+    ADMIN: 200,
+  },
+  {
+    method: 'post',
+    path: '/api/notifications/:notificationId/retry',
+    requestPath: '/api/notifications/676400000000000000000301/retry',
+    noToken: 401,
+    CUSTOMER: 403,
+    DRIVER: 403,
+    ADMIN: 404,
+  },
 ];
 
 function findMissingRoutes(registered: RegisteredRoute[], rules: AccessRule[]): string[] {

@@ -3,6 +3,7 @@ import { connectDatabase, disconnectDatabase } from '../db/connect.js';
 import { ensureDatabase } from '../db/ensureDatabase.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { IdempotencyKey } from '../models/IdempotencyKey.js';
+import { Notification } from '../models/Notification.js';
 import { RefreshToken } from '../models/RefreshToken.js';
 import { Shipment } from '../models/Shipment.js';
 import { TrackingEvent } from '../models/TrackingEvent.js';
@@ -29,6 +30,7 @@ export async function resetDatabase(confirmDbName: string | null): Promise<boole
   }
 
   await Promise.all([
+    Notification.deleteMany({}),
     RefreshToken.deleteMany({}),
     IdempotencyKey.deleteMany({}),
     AuditLog.deleteMany({}),

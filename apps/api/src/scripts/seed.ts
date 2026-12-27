@@ -2,8 +2,10 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase } from '../db/connect.js';
 import { ensureDatabase } from '../db/ensureDatabase.js';
+import { buildShipmentEmail } from '../email/templates.js';
 import { calculateExpectedDeliveryAt } from '../lib/dates.js';
 import { AuditLog } from '../models/AuditLog.js';
+import { Notification } from '../models/Notification.js';
 import { Shipment, type ShipmentStatus } from '../models/Shipment.js';
 import { TrackingEvent } from '../models/TrackingEvent.js';
 import { User, type UserDoc, type VehicleType } from '../models/User.js';
@@ -452,6 +454,53 @@ export async function seedDemoData(
           createdAt: deliveredAt,
         });
       }
+    }
+  }
+
+  // Version 2: seed demo notifications for shipments of the last 3 days (3 FAILED, rest SENT DEMO).
+  const threeDaysAgo = new Date(now.getTime() - 3 * DAY_MS);
+  const recentShipments = await Shipment.find({
+    isDemo: true,
+    createdAt: { $gte: threeDaysAgo },
+  })
+    .sort({ createdAt: -1 })
+    .limit(20)
+    .lean();
+
+  const customerById = new Map(customers.map((c) => [c._id.toString(), c]));
+  const existingNotifs = await Notification.countDocuments({ isDemo: true });
+
+  if (existingNotifs === 0) {
+    for (let i = 0; i < recentShipments.length; i++) {
+      const s = recentShipments[i]!;
+      const c = customerById.get(s.customerId.toString());
+      if (!c) continue;
+      const email = buildShipmentEmail({
+        status: s.status,
+        trackingNumber: s.trackingNumber,
+        customerName: c.name,
+        receiverName: s.receiver.name,
+        receiverCity: s.receiver.city,
+      });
+      const isFailed = i < 3;
+      await Notification.create({
+        shipmentId: s._id,
+        trackingNumber: s.trackingNumber,
+        type: email.type,
+        toEmail: c.email,
+        subject: email.subject,
+        body: email.body,
+        status: isFailed ? 'FAILED' : 'SENT',
+        attempts: isFailed ? 5 : 1,
+        maxAttempts: 5,
+        lockedUntil: null,
+        lastError: isFailed ? 'Demo: the email provider did not answer' : null,
+        deliveryMode: isFailed ? null : 'DEMO',
+        sentAt: isFailed ? null : s.createdAt,
+        isDemo: true,
+        createdAt: s.createdAt,
+        updatedAt: s.createdAt,
+      });
     }
   }
 

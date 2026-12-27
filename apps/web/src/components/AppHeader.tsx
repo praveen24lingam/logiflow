@@ -115,6 +115,22 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
               >
                 Drivers
               </Link>
+              <Link
+                to="/admin/failed-jobs"
+                aria-current={location.pathname === '/admin/failed-jobs' ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
+                className={navLinkClass('/admin/failed-jobs')}
+              >
+                Failed jobs
+              </Link>
+              <Link
+                to="/admin/sent-emails"
+                aria-current={location.pathname === '/admin/sent-emails' ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
+                className={navLinkClass('/admin/sent-emails')}
+              >
+                Sent emails
+              </Link>
               <div className="flex items-center gap-4 lg:ml-2 border-t border-rule pt-2 mt-1 lg:border-0 lg:pt-0 lg:mt-0">
                 <span className="text-sm text-muted truncate max-w-40">{user.name}</span>
                 <button

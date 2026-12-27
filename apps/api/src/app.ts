@@ -10,6 +10,7 @@ import { createAuthRouter } from './modules/auth/auth.routes.js';
 import type { AuthConfig } from './modules/auth/auth.service.js';
 import { createDriversRouter } from './modules/drivers/drivers.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
 import { createShipmentsRouter } from './modules/shipments/shipments.routes.js';
 
 export interface AppConfig {
@@ -62,6 +63,7 @@ export function createApp(options: CreateAppOptions): Express {
     }),
   );
   app.use('/api/drivers', createDriversRouter(requireAuth));
+  app.use('/api/notifications', createNotificationsRouter(requireAuth));
 
   if (options.configureRoutes) {
     options.configureRoutes(app);
@@ -88,7 +90,7 @@ interface RouterLayer {
   matchers?: Array<(path: string) => { path: string } | false>;
 }
 
-const KNOWN_PREFIXES = ['/api/auth', '/api/shipments', '/api/drivers', '/api'];
+const KNOWN_PREFIXES = ['/api/auth', '/api/shipments', '/api/drivers', '/api/notifications', '/api'];
 
 function extractLayerPrefix(layer: RouterLayer): string {
   if (layer.matchers) {

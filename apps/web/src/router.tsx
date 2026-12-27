@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router';
 import { RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
 import { AdminDriversPage } from './pages/admin/AdminDriversPage';
+import { AdminFailedJobsPage } from './pages/admin/AdminFailedJobsPage';
+import { AdminSentEmailsPage } from './pages/admin/AdminSentEmailsPage';
 import { AdminShipmentsPage } from './pages/admin/AdminShipmentsPage';
 import { BookShipmentPage } from './pages/customer/BookShipmentPage';
 import { CustomerShipmentsPage } from './pages/customer/CustomerShipmentsPage';
@@ -58,6 +60,22 @@ export function AppRouter() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AdminDriversPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/admin/failed-jobs"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AdminFailedJobsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/admin/sent-emails"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AdminSentEmailsPage />
             </RequireRole>
           }
         />

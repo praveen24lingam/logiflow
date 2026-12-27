@@ -135,3 +135,24 @@ export interface DriverListItem {
   isDemo: boolean;
   createdAt: string;
 }
+
+export type NotificationStatus = 'PENDING' | 'SENT' | 'FAILED';
+
+export interface NotificationItem {
+  id: string;
+  shipmentId: string;
+  trackingNumber: string;
+  type: string;
+  toEmail: string;
+  subject: string;
+  body: string;
+  status: NotificationStatus;
+  attempts: number;
+  maxAttempts: number;
+  lastError: string | null;
+  deliveryMode: 'REAL' | 'DEMO' | null;
+  sentAt: string | null;
+  isDemo: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
