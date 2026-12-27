@@ -3,7 +3,7 @@ import type { Shipment, TrackingEvent, UserRole } from '../api/types';
 import { formatDateIst, formatPhone, formatWeightKg } from '../lib/format';
 import { Barcode } from './Barcode';
 import { RouteLine } from './RouteLine';
-import { StatusTag } from './StatusTag';
+import { STATUS_TINT_CLASSES, StatusBlock } from './StatusBlock';
 import { TrackingNumber } from './TrackingNumber';
 import '../styles/waybill.css';
 
@@ -121,27 +121,27 @@ export function Waybill({
         />
       </div>
 
-      <aside className="waybill-stub" aria-label="Status and actions">
-        <div>
-          <p className="font-label text-sm font-medium text-muted">Status</p>
-          <div className="mt-1">
-            <StatusTag status={shipment.status} />
+      <aside
+        className={`waybill-stub ${STATUS_TINT_CLASSES[shipment.status]}`}
+        aria-label="Status and actions"
+      >
+        <StatusBlock status={shipment.status} />
+
+        <div className="p-4 lg:p-6 flex flex-col gap-4 lg:gap-6 flex-1">
+          <div>
+            <p className="font-label text-sm font-medium text-muted">{dateLabel}</p>
+            <p className="font-label text-xl font-semibold tabular-nums">{dateValue}</p>
+            {shipment.isDelayed && (
+              <p className="text-sm font-medium text-danger">Delayed</p>
+            )}
           </div>
-        </div>
 
-        <div>
-          <p className="font-label text-sm font-medium text-muted">{dateLabel}</p>
-          <p className="font-label text-xl font-semibold tabular-nums">{dateValue}</p>
-          {shipment.isDelayed && (
-            <p className="text-sm font-medium text-danger">Delayed</p>
-          )}
-        </div>
+          {actions && <div className="grid gap-2 print:hidden">{actions}</div>}
+          {helpText && <p className="text-sm text-muted print:hidden">{helpText}</p>}
 
-        {actions && <div className="grid gap-2 print:hidden">{actions}</div>}
-        {helpText && <p className="text-sm text-muted print:hidden">{helpText}</p>}
-
-        <div className="waybill-code-desktop">
-          <Barcode value={shipment.trackingNumber} />
+          <div className="waybill-code-desktop mt-auto bg-paper p-2 border border-rule">
+            <Barcode value={shipment.trackingNumber} />
+          </div>
         </div>
       </aside>
     </article>

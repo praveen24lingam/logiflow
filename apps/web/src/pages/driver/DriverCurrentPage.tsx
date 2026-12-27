@@ -6,7 +6,7 @@ import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
 import { Notice } from '../../components/Notice';
 import { Skeleton } from '../../components/Skeleton';
-import { StatusTag } from '../../components/StatusTag';
+import { StatusBlock } from '../../components/StatusBlock';
 import { TrackingNumber } from '../../components/TrackingNumber';
 import { formatPhone, formatWeightKg } from '../../lib/format';
 
@@ -150,52 +150,52 @@ export function DriverCurrentPage() {
 
       {shipment && stopAddress && copy && nextStatus && (
         <>
-          <article className="bg-paper border-2 border-ink p-4 flex flex-col gap-4">
-            <div className="border-b border-ink pb-3 flex flex-col gap-2">
+          <article className="bg-paper border-2 border-ink flex flex-col">
+            <div className="bg-signal text-ink px-4 py-3 border-b border-ink">
               <p className="font-label text-xl font-semibold">
                 <TrackingNumber value={shipment.trackingNumber} />
               </p>
-              <div>
-                <StatusTag status={shipment.status} />
+            </div>
+            <StatusBlock status={shipment.status} />
+
+            <div className="p-4 flex flex-col gap-4">
+              <div className="border-b border-ink pb-4 flex flex-col gap-1">
+                <p className="font-label text-sm font-medium text-muted">{copy.heading}</p>
+                <p className="font-label text-3xl font-semibold text-ink">{stopAddress.city}</p>
+                <p className="text-lg font-medium mt-1">{stopAddress.name}</p>
+                <p className="text-base">{stopAddress.addressLine}</p>
+                <p className="font-label text-2xl font-semibold tabular-nums mt-1">
+                  {stopAddress.pincode}
+                </p>
+
+                {shipment.isDemo ? (
+                  <p className="text-sm text-muted mt-2 tabular-nums">
+                    {formatPhone(stopAddress.phone)} (Demo number)
+                  </p>
+                ) : (
+                  <a
+                    href={`tel:${stopAddress.phone}`}
+                    className="mt-3 inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control border border-control bg-paper text-ink font-medium no-underline hover:bg-ground"
+                  >
+                    Call {stopAddress.name}
+                  </a>
+                )}
               </div>
-            </div>
 
-            <div className="border-b border-ink pb-4 flex flex-col gap-1">
-              <p className="font-label text-sm font-medium text-muted">{copy.heading}</p>
-              <p className="font-label text-3xl font-semibold text-ink">{stopAddress.city}</p>
-              <p className="text-lg font-medium mt-1">{stopAddress.name}</p>
-              <p className="text-base">{stopAddress.addressLine}</p>
-              <p className="font-label text-2xl font-semibold tabular-nums mt-1">
-                {stopAddress.pincode}
-              </p>
-
-              {shipment.isDemo ? (
-                <p className="text-sm text-muted mt-2 tabular-nums">
-                  {formatPhone(stopAddress.phone)} (Demo number)
-                </p>
-              ) : (
-                <a
-                  href={`tel:${stopAddress.phone}`}
-                  className="mt-3 inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control border border-control bg-paper text-ink font-medium no-underline hover:bg-ground"
-                >
-                  Call {stopAddress.name}
-                </a>
-              )}
-            </div>
-
-            <div className="text-sm space-y-1">
-              <p>
-                <span className="font-label text-muted">Parcel: </span>
-                {shipment.parcel.description},{' '}
-                <span className="tabular-nums">{formatWeightKg(shipment.parcel.weightGrams)}</span>
-              </p>
-              {shipment.status === 'ASSIGNED' && (
+              <div className="text-sm space-y-1">
                 <p>
-                  <span className="font-label text-muted">Then deliver to: </span>
-                  {shipment.receiver.city}{' '}
-                  <span className="tabular-nums">{shipment.receiver.pincode}</span>
+                  <span className="font-label text-muted">Parcel: </span>
+                  {shipment.parcel.description},{' '}
+                  <span className="tabular-nums">{formatWeightKg(shipment.parcel.weightGrams)}</span>
                 </p>
-              )}
+                {shipment.status === 'ASSIGNED' && (
+                  <p>
+                    <span className="font-label text-muted">Then deliver to: </span>
+                    {shipment.receiver.city}{' '}
+                    <span className="tabular-nums">{shipment.receiver.pincode}</span>
+                  </p>
+                )}
+              </div>
             </div>
           </article>
 

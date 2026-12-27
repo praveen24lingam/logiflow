@@ -22,7 +22,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
   };
 
   return (
-    <header className="bg-paper border-b-2 border-ink print:hidden sticky top-0 z-30">
+    <header className="bg-signal border-b-2 border-ink text-ink print:hidden sticky top-0 z-30">
       <div className="max-w-(--size-sheet) mx-auto px-4 lg:px-8 py-2 flex flex-wrap items-center gap-x-6 gap-y-2">
         <Link to="/" className="font-label text-2xl font-semibold text-ink no-underline shrink-0">
           LogiFlow
@@ -67,13 +67,13 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
             ) : (
               <Link
                 to="/shipments/new"
-                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal border border-ink text-ink font-medium no-underline hover:bg-signal-press"
+                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-ink border border-ink text-paper font-medium no-underline hover:opacity-90"
               >
                 Book a shipment
               </Link>
             )}
             <div className="flex items-center gap-4 ml-auto lg:ml-2">
-              <span className="text-sm text-muted truncate max-w-40">{user.name}</span>
+              <span className="text-sm font-medium text-ink truncate max-w-40">{user.name}</span>
               <button
                 type="button"
                 onClick={onSignOut}
@@ -91,7 +91,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
-              className="lg:hidden ml-auto min-h-(--size-tap) px-3 border border-control rounded-control bg-paper text-ink font-medium cursor-pointer"
+              className="lg:hidden ml-auto min-h-(--size-tap) px-3 border border-ink rounded-control bg-paper text-ink font-medium cursor-pointer"
             >
               Menu
             </button>
@@ -147,8 +147,8 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
               >
                 Sent emails
               </Link>
-              <div className="flex items-center gap-4 lg:ml-2 border-t border-rule pt-2 mt-1 lg:border-0 lg:pt-0 lg:mt-0">
-                <span className="text-sm text-muted truncate max-w-40">{user.name}</span>
+              <div className="flex items-center gap-4 lg:ml-2 border-t border-ink pt-2 mt-1 lg:border-0 lg:pt-0 lg:mt-0">
+                <span className="text-sm font-medium text-ink truncate max-w-40">{user.name}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -181,7 +181,7 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
               History
             </Link>
             <div className="flex items-center gap-4 ml-auto lg:ml-2">
-              <span className="text-sm text-muted truncate max-w-36">{user.name}</span>
+              <span className="text-sm font-medium text-ink truncate max-w-36">{user.name}</span>
               <button
                 type="button"
                 onClick={onSignOut}

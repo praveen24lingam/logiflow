@@ -10,6 +10,7 @@ import { Notice } from '../../components/Notice';
 import { Pagination } from '../../components/Pagination';
 import { Select } from '../../components/Select';
 import { Skeleton } from '../../components/Skeleton';
+import { STATUS_BORDER_LEFT_CLASSES } from '../../components/StatusBlock';
 import { StatusTag } from '../../components/StatusTag';
 import { TextInput } from '../../components/TextInput';
 import { TrackingNumber } from '../../components/TrackingNumber';
@@ -168,7 +169,10 @@ export function CustomerShipmentsPage() {
               </thead>
               <tbody className="divide-y divide-rule">
                 {query.data.items.map((item) => (
-                  <tr key={item.id} className="h-(--size-row) hover:bg-ground/60">
+                  <tr
+                    key={item.id}
+                    className={`h-(--size-row) ${STATUS_BORDER_LEFT_CLASSES[item.status]} hover:bg-ground/60`}
+                  >
                     <td className="px-4 py-2 whitespace-nowrap">
                       <Link to={`/shipments/${item.id}`} className="link-quiet font-medium">
                         <TrackingNumber value={item.trackingNumber} />

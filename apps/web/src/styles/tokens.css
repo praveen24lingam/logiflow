@@ -23,19 +23,19 @@
   /* Status: text and tint. Used only for status. */
   --color-booked: #46505C;
   --color-booked-tint: #E7EBEF;
-  --color-assigned: #0B5E6B;
+  --color-assigned: #0A6E7D;
   --color-assigned-tint: #DCF0F2;
-  --color-picked-up: #8A3B12;
+  --color-picked-up: #B0460E;
   --color-picked-up-tint: #FBE8DD;
-  --color-in-transit: #1B4F9C;
+  --color-in-transit: #1D58BF;
   --color-in-transit-tint: #E1EAF9;
-  --color-delivered: #1C6B3A;
+  --color-delivered: #177A3B;
   --color-delivered-tint: #DFF1E5;
-  --color-cancelled: #A3222B;
+  --color-cancelled: #BF2430;
   --color-cancelled-tint: #FBE3E4;
 
   /* Errors and destructive actions */
-  --color-danger: #A3222B;
+  --color-danger: #BF2430;
   --color-danger-tint: #FBE3E4;
 
   /* Type families */

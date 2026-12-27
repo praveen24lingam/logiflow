@@ -16,6 +16,11 @@ import { Pagination } from '../../components/Pagination';
 import { Select } from '../../components/Select';
 import { SidePanel } from '../../components/SidePanel';
 import { Skeleton } from '../../components/Skeleton';
+import {
+  STATUS_BORDER_LEFT_CLASSES,
+  STATUS_TINT_CLASSES,
+  StatusBlock,
+} from '../../components/StatusBlock';
 import { StatusTag } from '../../components/StatusTag';
 import { TextInput } from '../../components/TextInput';
 import { TrackingNumber } from '../../components/TrackingNumber';
@@ -355,7 +360,9 @@ export function AdminShipmentsPage() {
                     <tr
                       key={item.id}
                       aria-selected={isSelected || undefined}
-                      className={`h-(--size-row) hover:bg-ground/60 ${isSelected ? 'border-l-4 border-l-ink bg-ground/60' : ''}`}
+                      className={`h-(--size-row) ${STATUS_BORDER_LEFT_CLASSES[item.status]} ${
+                        isSelected ? STATUS_TINT_CLASSES[item.status] : 'hover:bg-ground/60'
+                      }`}
                     >
                       <td className="px-3 py-2 whitespace-nowrap">
                         <button
@@ -447,8 +454,13 @@ export function AdminShipmentsPage() {
           <>
             {panelNotice && <Notice tone={panelNotice.tone}>{panelNotice.text}</Notice>}
 
-            <div>
-              <StatusTag status={detailQuery.data.shipment.status} />
+            <div className="border border-ink">
+              <div className="bg-signal text-ink px-4 py-2 border-b border-ink">
+                <p className="font-label text-xl font-semibold">
+                  <TrackingNumber value={detailQuery.data.shipment.trackingNumber} />
+                </p>
+              </div>
+              <StatusBlock status={detailQuery.data.shipment.status} />
             </div>
 
             <div className="border-t border-b border-rule py-3 text-sm space-y-2">
