@@ -80,104 +80,118 @@ export function HomePage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center pt-1 lg:pt-3">
-        <section className="lg:col-span-7 flex flex-col gap-5 max-w-2xl">
-          <span className="self-start inline-flex items-center px-3 py-1 rounded-pill bg-signal-tint text-signal text-xs font-semibold">
-            Shipment &amp; Delivery Platform
-          </span>
-          <h1 className="text-3xl lg:text-3xl font-semibold text-ink tracking-tight">
-            Ship smarter. Track every parcel to the door.
-          </h1>
-          <p className="text-lg text-muted">
-            LogiFlow is a shipment platform for fast, reliable courier operations. Customers book
-            in seconds, dispatch assigns drivers with live availability, and every delivery step is
-            recorded cleanly.
-          </p>
-          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <li className="border-t border-rule pt-3">
-              <p className="text-sm font-semibold text-ink">Safe booking</p>
-              <p className="text-xs text-muted mt-1">Idempotent requests prevent duplicates</p>
-            </li>
-            <li className="border-t border-rule pt-3">
-              <p className="text-sm font-semibold text-ink">Live dispatch</p>
-              <p className="text-xs text-muted mt-1">Atomic assignment avoids double-booking</p>
-            </li>
-            <li className="border-t border-rule pt-3">
-              <p className="text-sm font-semibold text-ink">Barcode waybills</p>
-              <p className="text-xs text-muted mt-1">Scannable Code 39 labels ready to print</p>
-            </li>
-          </ul>
-        </section>
+    <div className="flex flex-col gap-5">
+      {/* Flagship photographic hero banner */}
+      <div className="relative rounded-card overflow-hidden border border-rule shadow-card bg-navy">
+        <img
+          src="/images/hero-logistics.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div className="hero-scrim relative grid lg:grid-cols-12 gap-6 lg:gap-8 items-center p-6 lg:p-10">
+          <section className="lg:col-span-7 flex flex-col gap-4 max-w-2xl text-paper">
+            <span className="self-start inline-flex items-center px-3 py-1 rounded-pill bg-signal text-paper text-xs font-semibold">
+              Express Shipment &amp; Delivery Platform
+            </span>
+            <h1 className="text-3xl lg:text-3xl font-bold text-paper tracking-tight">
+              Ship smarter. Track every parcel to the door.
+            </h1>
+            <p className="text-base lg:text-lg text-paper/85">
+              Book parcels in seconds, assign drivers with live availability, and share scannable
+              real-time waybills from pickup to doorstep delivery.
+            </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-paper/20">
+              <li>
+                <p className="text-sm font-semibold text-paper">Safe booking</p>
+                <p className="text-xs text-paper/75 mt-1">Idempotent requests prevent duplicates</p>
+              </li>
+              <li>
+                <p className="text-sm font-semibold text-paper">Live dispatch</p>
+                <p className="text-xs text-paper/75 mt-1">Atomic assignment avoids conflicts</p>
+              </li>
+              <li>
+                <p className="text-sm font-semibold text-paper">Barcode waybills</p>
+                <p className="text-xs text-paper/75 mt-1">Scannable Code 39 print labels</p>
+              </li>
+            </ul>
+          </section>
 
-        <section
-          aria-label="Get started"
-          className="lg:col-span-5 bg-paper border border-rule rounded-card shadow-card p-5"
-        >
-          {error && (
-            <Notice tone="danger" className="mb-4">
-              {error}
-            </Notice>
-          )}
+          <section
+            aria-label="Get started"
+            className="lg:col-span-5 bg-paper text-ink border border-rule rounded-card shadow-panel p-5"
+          >
+            {error && (
+              <Notice tone="danger" className="mb-3 max-w-none">
+                {error}
+              </Notice>
+            )}
 
-          {DEMO_MODE && DEMO_PASSWORD ? (
-            <>
-              <div className="mb-4">
-                <h2 className="text-lg font-semibold text-ink">Open a workspace</h2>
-                <p className="text-sm text-muted mt-1">
-                  Try LogiFlow instantly with one of the three role accounts.
-                </p>
-              </div>
-              <ul className="divide-y divide-rule border-t border-rule">
-                {DEMO_LOGINS.map((account) => (
-                  <li
-                    key={account.key}
-                    className="py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                  >
-                    <div>
-                      <p className="font-semibold text-ink text-sm">{account.title}</p>
-                      <p className="text-xs text-muted mt-0.5">{account.description}</p>
-                    </div>
-                    <Button
-                      variant={account.variant}
-                      working={signingInKey === account.key}
-                      workingLabel="Signing in…"
-                      disabled={signingInKey !== null}
-                      onClick={() => void handleDemoLogin(account.key, account.email)}
-                      className="w-full sm:w-auto shrink-0 text-sm"
+            {DEMO_MODE && DEMO_PASSWORD ? (
+              <>
+                <div className="mb-3">
+                  <h2 className="text-base font-semibold text-ink">Open a workspace</h2>
+                  <p className="text-xs text-muted mt-0.5">
+                    Try LogiFlow instantly with one of the three role accounts.
+                  </p>
+                </div>
+                <ul className="divide-y divide-rule border-t border-rule">
+                  {DEMO_LOGINS.map((account) => (
+                    <li
+                      key={account.key}
+                      className="py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
-                      {account.button}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center min-h-(--size-tap) px-5 py-2 rounded-control bg-signal text-paper font-medium no-underline hover:bg-signal-press transition-colors"
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center min-h-(--size-tap) px-5 py-2 rounded-control border border-control bg-paper text-ink font-medium no-underline hover:bg-ground transition-colors"
-              >
-                Register
-              </Link>
-            </div>
-          )}
-        </section>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-ink text-sm">{account.title}</p>
+                        <p className="text-xs text-muted">{account.description}</p>
+                      </div>
+                      <Button
+                        variant={account.variant}
+                        working={signingInKey === account.key}
+                        workingLabel="Signing in…"
+                        disabled={signingInKey !== null}
+                        onClick={() => void handleDemoLogin(account.key, account.email)}
+                        className="w-full sm:w-auto shrink-0 text-sm whitespace-nowrap"
+                      >
+                        {account.button}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <div className="flex flex-col gap-3">
+                <h2 className="text-base font-semibold text-ink">Get started</h2>
+                <p className="text-sm text-muted">
+                  Sign in to track your shipments or create a customer account to book parcels.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center justify-center min-h-(--size-tap) px-5 py-2 rounded-control bg-signal text-paper font-medium no-underline hover:bg-signal-press transition-colors"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center justify-center min-h-(--size-tap) px-5 py-2 rounded-control border border-control bg-paper text-ink font-medium no-underline hover:bg-ground transition-colors"
+                  >
+                    Register
+                  </Link>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
       </div>
 
       <section className="bg-paper border border-rule rounded-card shadow-card p-5">
         <h2 className="text-base font-semibold text-ink mb-4">How a shipment moves</h2>
-        <ol className="grid grid-cols-1 md:grid-cols-5 gap-6">
+        <ol className="grid grid-cols-1 md:grid-cols-5 gap-5">
           {STEPS.map((step, index) => (
-            <li key={step.status} className="flex flex-col gap-2">
-              <div className="flex items-center gap-2.5 text-ink">
-                <span className="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-ground text-xs font-semibold text-ink tabular-nums shrink-0">
+            <li key={step.status} className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2 text-ink">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-pill bg-ground text-xs font-semibold text-ink tabular-nums shrink-0">
                   {index + 1}
                 </span>
                 <StatusMark status={step.status} className="w-4 h-4 shrink-0 text-signal" />
@@ -189,7 +203,7 @@ export function HomePage() {
         </ol>
       </section>
 
-      <footer className="border-t border-rule pt-5 text-sm text-muted flex flex-wrap items-center justify-between gap-4">
+      <footer className="border-t border-rule pt-4 text-sm text-muted flex flex-wrap items-center justify-between gap-4">
         <p>LogiFlow is a portfolio project. It is not a real courier company.</p>
         <a
           href="https://github.com/praveen24lingam/logiflow"

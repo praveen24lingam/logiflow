@@ -97,3 +97,21 @@
     grid-template-columns: minmax(0, 1fr) var(--size-panel);
   }
 }
+
+.hero-scrim {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-navy) 88%, transparent) 0%,
+    color-mix(in srgb, var(--color-navy) 70%, transparent) 55%,
+    color-mix(in srgb, var(--color-navy) 45%, transparent) 100%
+  );
+}
+
+.auth-scrim {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-navy) 82%, transparent) 0%,
+    color-mix(in srgb, var(--color-navy) 72%, transparent) 50%,
+    color-mix(in srgb, var(--color-navy) 92%, transparent) 100%
+  );
+}

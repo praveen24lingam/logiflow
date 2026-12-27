@@ -134,43 +134,51 @@ export function RegisterPage() {
   return (
     <div className="mx-auto w-full max-w-(--size-auth) mt-2 lg:mt-6">
       <section className="bg-paper border border-rule rounded-card shadow-card overflow-hidden grid lg:grid-cols-12">
-        <aside className="lg:col-span-5 bg-navy text-paper p-6 lg:p-10 flex flex-col justify-between gap-8">
-          <div className="flex flex-col gap-6">
-            <div className="inline-flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center justify-center w-9 h-9 bg-signal text-paper text-sm font-bold rounded-control"
-              >
-                LF
-              </span>
-              <span className="text-xl font-semibold tracking-tight">LogiFlow</span>
+        <aside className="relative lg:col-span-5 bg-navy text-paper overflow-hidden flex">
+          <img
+            src="/images/auth-warehouse.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div className="auth-scrim relative p-6 lg:p-10 flex flex-col justify-between gap-8 w-full">
+            <div className="flex flex-col gap-6">
+              <div className="inline-flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center w-9 h-9 bg-signal text-paper text-sm font-bold rounded-control"
+                >
+                  LF
+                </span>
+                <span className="text-xl font-semibold tracking-tight">LogiFlow</span>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <h2 className="text-2xl font-semibold tracking-tight text-paper">
+                  Create your customer account.
+                </h2>
+                <p className="text-sm text-paper/85">
+                  Book parcels in seconds, download scannable barcode waybills, and track every step
+                  from pickup to delivery.
+                </p>
+              </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <h2 className="text-2xl font-semibold tracking-tight text-paper">
-                Create your customer account.
-              </h2>
-              <p className="text-sm text-paper/75">
-                Book parcels in seconds, download scannable barcode waybills, and track every step
-                from pickup to delivery.
-              </p>
-            </div>
+            <ul className="flex flex-col gap-3 border-t border-paper/20 pt-5 text-xs text-paper/90">
+              <li className="flex items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+                <span>Book parcels with sender, receiver &amp; weight details</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+                <span>Follow live status updates on a printable waybill</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+                <span>Cancel anytime before the driver collects the parcel</span>
+              </li>
+            </ul>
           </div>
-
-          <ul className="flex flex-col gap-3 border-t border-paper/15 pt-5 text-xs text-paper/80">
-            <li className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
-              <span>Book parcels with sender, receiver &amp; weight details</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
-              <span>Follow live status updates on a printable waybill</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
-              <span>Cancel anytime before the driver collects the parcel</span>
-            </li>
-          </ul>
         </aside>
 
         <div className="lg:col-span-7 p-6 lg:p-10 flex flex-col justify-center gap-5">

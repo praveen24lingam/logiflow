@@ -133,75 +133,52 @@ export function LoginPage() {
   return (
     <div className="mx-auto w-full max-w-(--size-auth) mt-1 lg:mt-2">
       <section className="bg-paper border border-rule rounded-card shadow-card overflow-hidden grid lg:grid-cols-12">
-        {/* Left Enterprise Branding Panel */}
-        <aside className="lg:col-span-5 bg-navy text-paper p-6 lg:p-8 flex flex-col justify-between gap-6">
-          <div className="flex flex-col gap-6">
-            <div className="inline-flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center justify-center w-9 h-9 bg-signal text-paper text-sm font-bold rounded-control"
-              >
-                LF
-              </span>
-              <span className="text-xl font-semibold tracking-tight">LogiFlow</span>
+        {/* Left Enterprise Branding Panel with editorial warehouse photography */}
+        <aside className="relative lg:col-span-5 bg-navy text-paper overflow-hidden flex">
+          <img
+            src="/images/auth-warehouse.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div className="auth-scrim relative p-6 lg:p-8 flex flex-col justify-between gap-6 w-full">
+            <div className="flex flex-col gap-5">
+              <div className="inline-flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center w-9 h-9 bg-signal text-paper text-sm font-bold rounded-control"
+                >
+                  LF
+                </span>
+                <span className="text-xl font-semibold tracking-tight">LogiFlow</span>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <h2 className="text-2xl font-semibold tracking-tight text-paper">
+                  Modern shipment control for growing courier teams.
+                </h2>
+                <p className="text-sm text-paper/85">
+                  Book parcels safely, assign free drivers without conflicts, and share scannable
+                  real-time waybills from pickup to door.
+                </p>
+              </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <h2 className="text-2xl font-semibold tracking-tight text-paper">
-                Modern shipment control for growing courier teams.
-              </h2>
-              <p className="text-sm text-paper/75">
-                Book parcels safely, assign free drivers without conflicts, and share scannable
-                real-time waybills from pickup to door.
-              </p>
-            </div>
-
-            {/* Minimal geometric logistics network route visual */}
-            <div className="hidden lg:block pt-2">
-              <svg
-                viewBox="0 0 320 120"
-                className="w-full h-auto text-paper/20"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M28 88 C 80 28, 130 28, 168 58 S 250 96, 292 34"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeDasharray="4 4"
-                />
-                <circle cx="28" cy="88" r="6" className="fill-signal" />
-                <circle cx="28" cy="88" r="12" stroke="currentColor" strokeWidth="1.5" />
-                <circle cx="168" cy="58" r="5" className="fill-paper" />
-                <circle cx="292" cy="34" r="6" className="fill-delivered" />
-                <circle cx="292" cy="34" r="12" stroke="currentColor" strokeWidth="1.5" />
-                <text x="16" y="112" fontSize="11" className="fill-paper/70" fontFamily="Inter, Arial, sans-serif">
-                  Bengaluru
-                </text>
-                <text x="148" y="42" fontSize="11" className="fill-paper/70" fontFamily="Inter, Arial, sans-serif">
-                  Pune Hub
-                </text>
-                <text x="256" y="18" fontSize="11" className="fill-paper/70" fontFamily="Inter, Arial, sans-serif">
-                  Mumbai
-                </text>
-              </svg>
-            </div>
+            <ul className="hidden lg:flex flex-col gap-3 border-t border-paper/20 pt-5 text-xs text-paper/90">
+              <li className="flex items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+                <span>Transactional booking with idempotency protection</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+                <span>Single-driver active delivery enforcement</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
+                <span>Scannable Code 39 barcodes &amp; printable waybills</span>
+              </li>
+            </ul>
           </div>
-
-          <ul className="hidden lg:flex flex-col gap-3 border-t border-paper/15 pt-5 text-xs text-paper/80">
-            <li className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
-              <span>Transactional booking with idempotency protection</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
-              <span>Single-driver active delivery enforcement</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-pill bg-signal shrink-0" aria-hidden="true" />
-              <span>Scannable Code 39 barcodes &amp; printable waybills</span>
-            </li>
-          </ul>
         </aside>
 
         {/* Right Sign-in Form Panel */}
