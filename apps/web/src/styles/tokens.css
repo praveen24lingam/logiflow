@@ -57,9 +57,9 @@
   --text-2xl--line-height: 2rem;
   --text-3xl: 2.5rem;
   --text-3xl--line-height: 2.75rem;
-  --text-tracking: clamp(2.5rem, 13.4vw, 8.75rem);
+  --text-tracking: clamp(2.25rem, 11.5vw, 7.5rem);
   --text-tracking--line-height: 0.9;
-  --text-tracking-wide: min(8.75rem, calc((100vw - 28rem) / 6));
+  --text-tracking-wide: clamp(3rem, calc((min(100vw, 75rem) - 27rem) / 7), 7rem);
   --text-tracking-wide--line-height: 0.9;
 
   /* Spacing: every step is a multiple of 4px */

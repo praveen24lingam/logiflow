@@ -39,7 +39,8 @@ export function LoginPage() {
   const { user, setSession, sessionMessage, clearSessionMessage } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from;
+  const rawFrom = (location.state as { from?: string } | null)?.from;
+  const from = sessionMessage ? rawFrom : undefined;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -57,14 +58,20 @@ export function LoginPage() {
     return <Navigate to={from ?? homePathForRole(user.role)} replace />;
   }
 
-  const submitCredentials = async (targetEmail: string, targetPassword: string) => {
+  const submitCredentials = async (
+    targetEmail: string,
+    targetPassword: string,
+    alwaysHome = false,
+  ) => {
     const data = await apiFetch<AuthResponse>('/api/auth/login', {
       method: 'POST',
       skipAuth: true,
       body: { email: targetEmail, password: targetPassword },
     });
     setSession(data);
-    navigate(from ?? homePathForRole(data.user.role), { replace: true });
+    navigate(alwaysHome ? homePathForRole(data.user.role) : (from ?? homePathForRole(data.user.role)), {
+      replace: true,
+    });
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -110,7 +117,7 @@ export function LoginPage() {
     setFormError(null);
     setDemoLoadingKey(key);
     try {
-      await submitCredentials(demoEmail, DEMO_PASSWORD);
+      await submitCredentials(demoEmail, DEMO_PASSWORD, true);
     } catch {
       setFormError('Could not sign in to the demo account. Try again in a minute.');
     } finally {

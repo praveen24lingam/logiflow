@@ -20,7 +20,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate('/login');
+    navigate('/login', { replace: true, state: null });
   };
 
   return (

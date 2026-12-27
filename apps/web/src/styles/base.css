@@ -22,6 +22,11 @@
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
   }
+
+  /* Programmatic focus on page headings for screen readers should not draw a thick ring. */
+  h1[tabindex="-1"]:focus {
+    outline: none;
+  }
 }
 
 .skip-link {

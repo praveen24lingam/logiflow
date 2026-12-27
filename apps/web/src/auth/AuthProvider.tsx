@@ -82,6 +82,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccessToken(null);
       setUser(null);
       setSessionMessage(null);
+      try {
+        sessionStorage.removeItem('logiflow:booking-draft');
+        sessionStorage.removeItem('logiflow:booking-idempotency-key');
+      } catch {
+        // Ignore storage errors during sign out.
+      }
     }
   }, []);
 

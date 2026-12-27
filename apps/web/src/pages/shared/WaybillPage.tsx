@@ -184,13 +184,17 @@ export function WaybillPage() {
           </>
         }
         helpText={
-          shipment.status === 'BOOKED' || shipment.status === 'ASSIGNED'
-            ? 'You can cancel until the driver collects the parcel.'
-            : shipment.status === 'DELIVERED'
-              ? 'This shipment is complete.'
-              : shipment.status === 'CANCELLED'
-                ? 'This shipment was cancelled before pickup.'
-                : 'The parcel was collected, so it can no longer be cancelled.'
+          shipment.status === 'DELIVERED'
+            ? 'This shipment is complete.'
+            : shipment.status === 'CANCELLED'
+              ? 'This shipment was cancelled before pickup.'
+              : user?.role === 'CUSTOMER'
+                ? shipment.status === 'BOOKED' || shipment.status === 'ASSIGNED'
+                  ? 'You can cancel until the driver collects the parcel.'
+                  : 'The parcel was collected, so it can no longer be cancelled.'
+                : shipment.status === 'BOOKED' || shipment.status === 'ASSIGNED'
+                  ? undefined
+                  : 'The parcel was collected, so the driver can no longer be changed.'
         }
       />
 
