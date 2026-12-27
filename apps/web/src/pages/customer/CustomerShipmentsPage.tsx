@@ -157,14 +157,14 @@ export function CustomerShipmentsPage() {
         <>
           <div className="hidden lg:block bg-paper border border-ink overflow-x-auto">
             <table className="w-full border-collapse text-sm">
-              <thead>
+              <thead className="bg-ground/60">
                 <tr className="border-b-2 border-ink text-left">
-                  <th className="py-2 px-4 text-xs font-medium text-muted">Tracking number</th>
-                  <th className="py-2 px-4 text-xs font-medium text-muted">Receiver</th>
-                  <th className="py-2 px-4 text-xs font-medium text-muted">Destination</th>
-                  <th className="py-2 px-4 text-xs font-medium text-muted">Status</th>
-                  <th className="py-2 px-4 text-xs font-medium text-muted">Booked</th>
-                  <th className="py-2 px-4 text-xs font-medium text-muted">Expected</th>
+                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Tracking number</th>
+                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Receiver</th>
+                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Destination</th>
+                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Status</th>
+                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Booked</th>
+                  <th className="py-3 px-4 font-label text-sm font-semibold text-ink">Expected</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">

@@ -16,16 +16,27 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
   const navLinkClass = (path: string) => {
     const active =
       location.pathname === path || (path !== '/' && location.pathname.startsWith(`${path}/`));
-    return `min-h-(--size-tap) inline-flex items-center text-ink underline underline-offset-4 ${
-      active ? 'font-semibold decoration-2' : 'font-normal decoration-1 hover:decoration-2'
+    return `min-h-(--size-tap) inline-flex items-center font-label text-base text-ink underline-offset-8 ${
+      active
+        ? 'font-semibold underline decoration-2'
+        : 'font-medium no-underline hover:underline hover:decoration-2'
     }`;
   };
 
   return (
     <header className="bg-signal border-b-2 border-ink text-ink print:hidden sticky top-0 z-30">
-      <div className="max-w-(--size-sheet) mx-auto px-4 lg:px-8 py-2 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Link to="/" className="font-label text-2xl font-semibold text-ink no-underline shrink-0">
-          LogiFlow
+      <div className="max-w-(--size-sheet) mx-auto px-4 lg:px-8 py-2 min-h-16 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <Link
+          to="/"
+          className="font-label text-2xl font-semibold text-ink no-underline shrink-0 tracking-tight inline-flex items-center gap-2"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex items-center justify-center w-8 h-8 bg-ink text-signal text-sm font-semibold rounded-control"
+          >
+            LF
+          </span>
+          <span>LogiFlow</span>
         </Link>
 
         {!user && (

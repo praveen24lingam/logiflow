@@ -352,15 +352,15 @@ export function AdminShipmentsPage() {
         <>
           <div className="hidden lg:block bg-paper border border-ink overflow-x-auto">
             <table className="w-full border-collapse text-sm">
-              <thead>
+              <thead className="bg-ground/60">
                 <tr className="border-b-2 border-ink text-left">
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Tracking number</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Status</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Customer</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Route</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Driver</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Booked</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Expected</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Tracking number</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Status</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Customer</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Route</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Driver</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Booked</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Expected</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">

@@ -238,11 +238,9 @@ export function BookShipmentPage() {
   const errorCount = Object.keys(errors).length;
 
   return (
-    <div className="max-w-(--size-form) flex flex-col gap-6">
-      <h1 className="font-label text-2xl font-semibold text-ink">Book a shipment</h1>
-
+    <div className="w-full max-w-(--size-form) mx-auto flex flex-col gap-5">
       {DEMO_MODE && (
-        <Notice tone="info">
+        <Notice tone="info" className="max-w-none w-full">
           This is a public demo. Anyone who uses the demo admin login can see what you enter. Use
           made-up details.
         </Notice>
@@ -255,9 +253,17 @@ export function BookShipmentPage() {
         noValidate
         className="bg-paper border-2 border-ink flex flex-col"
       >
+        <div className="bg-signal text-ink px-4 lg:px-6 py-4 border-b-2 border-ink flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="font-label text-2xl font-semibold text-ink">Book a shipment</h1>
+          <span className="font-label text-sm font-medium text-ink">New waybill</span>
+        </div>
+
         <div className="grid lg:grid-cols-2 border-b border-ink">
-          <fieldset className="p-4 lg:p-6 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-ink">
-            <legend className="font-label text-xl font-semibold text-ink mb-2">From</legend>
+          <fieldset className="p-4 lg:p-6 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-ink min-w-0">
+            <legend className="sr-only">Sender details (From)</legend>
+            <h2 className="font-label text-xl font-semibold text-ink pb-2 border-b border-rule">
+              From
+            </h2>
 
             <Field id="book-sender-name" label="Name" error={errors['sender.name']}>
               <TextInput
@@ -340,8 +346,11 @@ export function BookShipmentPage() {
             </Field>
           </fieldset>
 
-          <fieldset className="p-4 lg:p-6 flex flex-col gap-4">
-            <legend className="font-label text-xl font-semibold text-ink mb-2">To</legend>
+          <fieldset className="p-4 lg:p-6 flex flex-col gap-4 min-w-0">
+            <legend className="sr-only">Receiver details (To)</legend>
+            <h2 className="font-label text-xl font-semibold text-ink pb-2 border-b border-rule">
+              To
+            </h2>
 
             <Field id="book-receiver-name" label="Name" error={errors['receiver.name']}>
               <TextInput
@@ -420,8 +429,11 @@ export function BookShipmentPage() {
           </fieldset>
         </div>
 
-        <fieldset className="p-4 lg:p-6 border-b border-ink grid lg:grid-cols-2 gap-4">
-          <legend className="font-label text-xl font-semibold text-ink mb-2">Parcel</legend>
+        <fieldset className="p-4 lg:p-6 border-b border-ink grid lg:grid-cols-2 gap-4 min-w-0">
+          <legend className="sr-only">Parcel details</legend>
+          <h2 className="font-label text-xl font-semibold text-ink pb-2 border-b border-rule lg:col-span-2">
+            Parcel
+          </h2>
 
           <Field
             id="book-parcel-description"
@@ -472,7 +484,7 @@ export function BookShipmentPage() {
           </Field>
         </fieldset>
 
-        <div className="p-4 lg:p-6 flex flex-col items-start gap-4">
+        <div className="p-4 lg:p-6 bg-ground/40 flex flex-col items-start gap-4">
           {expectedPreview && (
             <p className="text-sm font-medium text-ink tabular-nums">
               Expected delivery: {expectedPreview}

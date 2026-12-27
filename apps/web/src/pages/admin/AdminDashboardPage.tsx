@@ -116,13 +116,13 @@ export function AdminDashboardPage() {
         ) : (
           <div className="bg-paper border border-ink overflow-x-auto">
             <table className="w-full border-collapse text-sm">
-              <thead>
+              <thead className="bg-ground/60">
                 <tr className="border-b-2 border-ink text-left">
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Tracking number</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Route</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Driver</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Expected</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted">Days late</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Tracking number</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Route</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Driver</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Expected</th>
+                  <th className="py-3 px-3 font-label text-sm font-semibold text-ink">Days late</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
