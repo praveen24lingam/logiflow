@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "check:tokens": "node scripts/check-tokens.mjs",
     "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
     "build": "npm run build --workspaces",
     "seed": "npx tsx --env-file-if-exists=.env apps/api/src/scripts/seed.ts",
     "seed:reset": "npx tsx --env-file-if-exists=.env apps/api/src/scripts/seedReset.ts",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "eslint": "^10.0.0",
     "eslint-plugin-react-hooks": "^7.0.0",
     "typescript": "~6.0.3",

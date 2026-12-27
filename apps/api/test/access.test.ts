@@ -21,6 +21,7 @@ interface AccessRule {
 
 const PUBLIC_ROUTES = new Set([
   'GET /api/health',
+  'GET /api/openapi.json',
   'POST /api/auth/register',
   'POST /api/auth/login',
   'POST /api/auth/refresh',

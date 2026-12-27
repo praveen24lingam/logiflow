@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { createDocsRouter } from './docs/openapi.js';
 import { AppError } from './lib/errors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { createRateLimiters } from './middleware/rateLimits.js';
@@ -46,6 +47,7 @@ export function createApp(options: CreateAppOptions): Express {
   app.use(rateLimiters.globalLimiter);
 
   app.use('/api', healthRouter);
+  app.use('/api', createDocsRouter());
   app.use(
     '/api/auth',
     createAuthRouter({

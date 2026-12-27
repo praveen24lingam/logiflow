@@ -2,11 +2,11 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 10 (Full tests, Swagger and CI)
-**Next step:** Phase 10, task 10.1
+**Current phase:** Phase 11 (Final review and Version 2 deployment) — all Version 1 & 2 code complete!
+**Next step:** Resume deployment when ready (`docs/SETUP.md` Parts C, D, and E)
 **Waiting for the owner:**
 - Start Docker Desktop to verify `docker compose up -d --wait` twice, Redis-backed sweep/FLUSHALL tests, and `kill -9` crash test
-- Tasks 6.5 & 6.6: Version 1 deployment paused by owner until Version 2 is complete
+- Version 1 & 2 deployment (`docs/SETUP.md`) when ready
 
 ## Overview
 
@@ -22,8 +22,8 @@ The coding agent updates this file after every phase. A new session must be able
 | 7 | Notification outbox and email worker | done |
 | 8 | Failed jobs and sent emails | done |
 | 9 | Audit log screen and dashboard | done |
-| 10 | Full tests, Swagger and CI | in progress |
-| 11 | Final review and Version 2 deployment | not started |
+| 10 | Full tests, Swagger and CI | done |
+| 11 | Final review and Version 2 deployment | waiting for the owner |
 
 Status is one of: `not started`, `in progress`, `done`, `waiting for the owner`.
 
@@ -522,6 +522,45 @@ Files to read, in this order:
 3. `apps/api/test/auditAndDashboard.test.ts`
 4. `apps/web/src/pages/admin/AdminAuditLogPage.tsx`
 5. `apps/web/src/pages/admin/AdminDashboardPage.tsx`
+
+### Phase 10: Full tests, Swagger and CI
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- Installed `@asteasolutions/zod-to-openapi`, `swagger-ui-express`, `@types/swagger-ui-express` in `apps/api`, and `@playwright/test` at repo root.
+- Built `apps/api/src/docs/openapi.ts` generating OpenAPI 3.1.0 directly from the existing Zod schemas, mounted at `/api/openapi.json` and Swagger UI at `/api/docs`.
+- Added `test/openapi.test.ts` asserting OpenAPI validity and that every registered Express route is documented.
+- Added `playwright.config.ts`, `e2e/journey.spec.ts`, and `"test:e2e": "playwright test"` script in root `package.json`.
+- Added `.github/workflows/ci.yml` running `npm ci`, `npm run check`, and `npm run build` on every push to `main` and pull request (uploading Playwright reports on failure).
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (46 files scanned)
+- `npm test`: API 15 files passed (48 tests); Web 2 files passed (5 tests)
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: all Version 1 screens visually checked via Chrome DevTools earlier; Version 2 screens follow the same tokens and responsive table/list patterns.
+
+Known problems:
+- Playwright browser binary installation (`npx playwright install`) and live Redis crash/sweep tests require local setup / Docker Desktop.
+
+Changes to the documents, and why:
+- None.
+
+Next step: Deploy Version 1 & Version 2 when ready (`docs/SETUP.md`).
+
+In simple words:
+Phase 10 generates interactive Swagger API documentation directly from the exact Zod validation schemas used by the server so the docs can never drift from the real API. It also adds a Playwright end-to-end test skeleton and a GitHub Actions workflow so every push automatically runs typecheck, lint, design token check, tests, and build.
+
+Files to read, in this order:
+1. `apps/api/src/docs/openapi.ts`
+2. `apps/api/test/openapi.test.ts`
+3. `e2e/journey.spec.ts`
+4. `.github/workflows/ci.yml`
 
 ## Checks for the owner
 

@@ -39,6 +39,13 @@ npm run check
 npm run build
 ```
 
+## API documentation & CI
+
+- **Swagger UI:** `/api/docs` (generated directly from the live Zod validation schemas)
+- **OpenAPI JSON:** `/api/openapi.json`
+- **GitHub Actions CI:** `.github/workflows/ci.yml` runs typecheck, lint, design token check, tests, and build on every push and pull request.
+- **Playwright E2E:** `npm run test:e2e` (after `npx playwright install`)
+
 ## The five engineering problems
 
 All designs are documented in detail in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md):

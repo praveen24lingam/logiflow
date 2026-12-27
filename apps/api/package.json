@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^9.3.0",
     "bcryptjs": "^3.0.3",
     "bullmq": "^6.9.3",
     "cookie-parser": "^1.4.7",
@@ -23,6 +24,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
     "pino": "^10.0.0",
+    "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -32,6 +34,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.0.0",
     "@types/supertest": "^7.0.0",
+    "@types/swagger-ui-express": "^4.1.8",
     "mongodb-memory-server": "^11.0.0",
     "supertest": "^7.1.0",
     "tsx": "^4.20.0",
