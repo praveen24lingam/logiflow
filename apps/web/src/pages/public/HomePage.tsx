@@ -160,7 +160,7 @@ export function HomePage() {
       <footer className="border-t border-rule pt-4 text-sm text-muted flex flex-wrap items-center justify-between gap-4">
         <p>LogiFlow is a portfolio project. It is not a real courier company.</p>
         <a
-          href="https://github.com"
+          href="https://github.com/praveen24lingam/logiflow"
           className="link-quiet text-muted"
           target="_blank"
           rel="noreferrer"
