@@ -1,9 +1,12 @@
 import { Route, Routes } from 'react-router';
 import { RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
+import { BookShipmentPage } from './pages/customer/BookShipmentPage';
+import { CustomerShipmentsPage } from './pages/customer/CustomerShipmentsPage';
 import { LoginPage } from './pages/public/LoginPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { RegisterPage } from './pages/public/RegisterPage';
+import { WaybillPage } from './pages/shared/WaybillPage';
 import { HomeRedirect, StartPlaceholder } from './pages/StartPlaceholder';
 
 export function AppRouter() {
@@ -18,7 +21,23 @@ export function AppRouter() {
           path="/shipments"
           element={
             <RequireRole roles={['CUSTOMER']}>
-              <StartPlaceholder title="Your shipments" />
+              <CustomerShipmentsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/shipments/new"
+          element={
+            <RequireRole roles={['CUSTOMER']}>
+              <BookShipmentPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/shipments/:shipmentId"
+          element={
+            <RequireRole roles={['CUSTOMER', 'ADMIN', 'DRIVER']}>
+              <WaybillPage />
             </RequireRole>
           }
         />

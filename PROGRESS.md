@@ -2,8 +2,8 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 3 (Booking with idempotency)
-**Next step:** Phase 3, task 3.1
+**Current phase:** Phase 4 (Driver assignment and status rules)
+**Next step:** Phase 4, task 4.1
 **Waiting for the owner:** Start Docker Desktop to verify `docker compose up -d --wait` twice and `npm run smoke -- http://localhost:5173`
 
 ## Overview
@@ -13,7 +13,7 @@ The coding agent updates this file after every phase. A new session must be able
 | 0 | Repository and tooling | done |
 | 1 | Database foundation and auth API | done |
 | 2 | Design tokens, app shell and sign-in screens | done |
-| 3 | Booking with idempotency | not started |
+| 3 | Booking with idempotency | done |
 | 4 | Driver assignment and status rules | not started |
 | 5 | Search, filters and pagination | not started |
 | 6 | Seed data, demo logins and Version 1 deployment | not started |
@@ -203,6 +203,54 @@ Files to read, in this order:
 7. `apps/web/src/pages/public/RegisterPage.tsx`
 8. `apps/web/vercel.json`
 9. `apps/api/src/scripts/smoke.ts`
+
+### Phase 3: Booking with idempotency
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- API shipment rules: `lib/trackingNumber.ts`, `lib/dates.ts` (IST date helpers, 23:59:59 IST expected delivery: 2 days same PIN first digit, else 5 days), `modules/shipments/shipmentStatus.ts`, `shipmentScope.ts`, and `shipmentMapper.ts` (server-computed `actions`, `isDelayed`, `"Dispatch"` masking for non-admins).
+- API endpoints: `POST /api/shipments` (`CUSTOMER`, `bookingLimiter`, `Idempotency-Key` UUID required as first write inside `withTransaction`, `timestamps: false`, retry on `trackingNumber` collision, `Idempotent-Replayed: true` on replay, `422 IDEMPOTENCY_KEY_REUSED` on payload mismatch), `GET /api/shipments` (paginated, scoped by `shipmentScope`), and `GET /api/shipments/:shipmentId` (scoped by `shipmentScope`).
+- Updated `test/access.test.ts` with all three new endpoints.
+- Web waybill and screens: `lib/code39.ts` (+ test), `lib/format.ts`, `StatusMark`, `StatusTag`, `TrackingNumber`, `Barcode`, `RouteLine`, `Waybill` + `styles/waybill.css` (desktop/phone layout matching `mockup.html`, tear-off stub notches with tokens, A4 landscape `@media print`), `Pagination`, S7 (`WaybillPage`, without Phase 4 cancel/assign buttons), S6 (`BookShipmentPage` with draft and `Idempotency-Key` in `sessionStorage`), and S5 (`CustomerShipmentsPage`, without Phase 5 search/filters).
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed (`apps/api` and `apps/web`)
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (37 files scanned)
+- `npm test`:
+  - API: 7 files passed, 28 tests passed (`shipmentRules.test.ts`: 4, `booking.test.ts`: 6 including 20-round concurrent booking race and AuditLog rollback test, `access.test.ts`: 3, `database.test.ts`: 5, `auth.test.ts`: 5, `health.test.ts`: 4, `replicaSet.test.ts`: 1)
+  - Web: 2 files passed, 5 tests passed (`code39.test.ts`: 1, `client.test.ts`: 4)
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: could not take screenshots (Docker/live API not running in this session). Please check `/shipments`, `/shipments/new`, and `/shipments/:id` against `docs/mockup.html` at 375px and 1440px.
+
+Known problems:
+- None.
+
+Changes to the documents, and why:
+- None.
+
+Suggestions for the owner:
+- None for Phase 3.
+
+Next step: Phase 4, task 4.1 (`npm run seed` admin bootstrap, `GET /api/drivers`, `POST /api/drivers`).
+
+In simple words:
+Phase 3 lets customers book parcels safely even on bad connections or fast double-clicks. Every booking sends a random `Idempotency-Key` UUID saved in `sessionStorage`; the API writes that key first inside the MongoDB transaction alongside the shipment, tracking event, and audit log. If two identical requests arrive at the exact same moment, MongoDB lets only one win and the second returns the original booking instead of creating a duplicate. The waybill screen (S7) displays a real scannable Code 39 barcode, a route line, and prints to a single landscape page.
+
+Files to read, in this order:
+1. `apps/api/src/lib/dates.ts`
+2. `apps/api/src/modules/shipments/shipmentStatus.ts`
+3. `apps/api/src/modules/shipments/shipmentScope.ts`
+4. `apps/api/src/modules/shipments/shipmentMapper.ts`
+5. `apps/api/src/modules/shipments/shipments.service.ts`
+6. `apps/api/test/booking.test.ts`
+7. `apps/web/src/lib/code39.ts`
+8. `apps/web/src/components/Waybill.tsx`
+9. `apps/web/src/pages/customer/BookShipmentPage.tsx`
 
 ## Checks for the owner
 

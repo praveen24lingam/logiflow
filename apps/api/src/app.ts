@@ -9,6 +9,7 @@ import { createRequireAuth } from './middleware/requireAuth.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import type { AuthConfig } from './modules/auth/auth.service.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { createShipmentsRouter } from './modules/shipments/shipments.routes.js';
 
 export interface AppConfig {
   auth: AuthConfig;
@@ -52,6 +53,14 @@ export function createApp(options: CreateAppOptions): Express {
     }),
   );
 
+  app.use(
+    '/api/shipments',
+    createShipmentsRouter({
+      requireAuth,
+      rateLimiters,
+    }),
+  );
+
   if (options.configureRoutes) {
     options.configureRoutes(app);
   }
@@ -77,7 +86,7 @@ interface RouterLayer {
   matchers?: Array<(path: string) => { path: string } | false>;
 }
 
-const KNOWN_PREFIXES = ['/api/auth', '/api'];
+const KNOWN_PREFIXES = ['/api/auth', '/api/shipments', '/api'];
 
 function extractLayerPrefix(layer: RouterLayer): string {
   if (layer.matchers) {
