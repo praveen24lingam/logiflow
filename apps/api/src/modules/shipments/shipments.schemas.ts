@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SHIPMENT_STATUSES } from '../../models/Shipment.js';
 import { phoneSchema } from '../auth/auth.schemas.js';
 
 export const objectIdSchema = z
@@ -66,12 +67,29 @@ export const shipmentIdParamsSchema = z
   })
   .strict();
 
+const isoDaySchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format.');
+
 export const listShipmentsQuerySchema = z
   .object({
+    q: z.string().trim().max(80, 'Search text must be 80 characters or fewer.').optional(),
+    status: z.enum(SHIPMENT_STATUSES).optional(),
+    driverId: objectIdSchema.optional(),
+    from: isoDaySchema.optional(),
+    to: isoDaySchema.optional(),
+    delayed: z.enum(['true', 'false']).optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(25),
   })
-  .strict();
+  .strict()
+  .refine(
+    (data) => !(data.from && data.to && data.from > data.to),
+    {
+      message: 'Start date must not be after end date.',
+      path: ['from'],
+    },
+  );
 
 export const assignDriverSchema = z
   .object({

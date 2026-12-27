@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { withTransaction } from '../../db/withTransaction.js';
-import { calculateExpectedDeliveryAt } from '../../lib/dates.js';
+import { calculateExpectedDeliveryAt, istDayRange } from '../../lib/dates.js';
 import { AppError } from '../../lib/errors.js';
 import { generateTrackingNumber } from '../../lib/trackingNumber.js';
 import type { SignedInUser } from '../../middleware/requireAuth.js';
@@ -220,6 +220,53 @@ async function loadPeopleMaps(shipments: ShipmentDoc[]): Promise<{
   return { customers, drivers };
 }
 
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function buildShipmentListFilter(
+  query: ListShipmentsQuery,
+  user: SignedInUser,
+  now: Date = new Date(),
+): Record<string, unknown> {
+  if (query.driverId && user.role !== 'ADMIN') {
+    throw new AppError('VALIDATION_ERROR', {
+      details: [{ field: 'driverId', message: 'Only admins can filter by driver.' }],
+    });
+  }
+
+  const filter: Record<string, unknown> = { ...shipmentScope(user) };
+
+  if (query.status) {
+    filter.status = query.status;
+  }
+  if (query.driverId) {
+    filter.driverId = new mongoose.Types.ObjectId(query.driverId);
+  }
+  if (query.from || query.to) {
+    filter.createdAt = istDayRange(query.from, query.to);
+  }
+  if (query.delayed === 'true') {
+    filter.expectedDeliveryAt = { $lt: now };
+    filter.status = query.status
+      ? { $eq: query.status, $nin: ['DELIVERED', 'CANCELLED'] }
+      : { $nin: ['DELIVERED', 'CANCELLED'] };
+  }
+
+  const text = query.q?.trim();
+  if (text) {
+    const code = text.replace(/\s+/g, '').toUpperCase();
+    if (/^(LF)?\d+$/.test(code)) {
+      const prefix = code.startsWith('LF') ? code : `LF${code}`;
+      filter.trackingNumber = new RegExp(`^${prefix}`);
+    } else {
+      filter.receiverNameLower = new RegExp(`^${escapeRegex(text.toLowerCase())}`);
+    }
+  }
+
+  return filter;
+}
+
 export async function listShipments(
   query: ListShipmentsQuery,
   user: SignedInUser,
@@ -230,7 +277,8 @@ export async function listShipments(
   total: number;
   totalPages: number;
 }> {
-  const filter = { ...shipmentScope(user) };
+  const now = new Date();
+  const filter = buildShipmentListFilter(query, user, now);
   const skip = (query.page - 1) * query.limit;
 
   const [shipments, total] = await Promise.all([
@@ -243,7 +291,6 @@ export async function listShipments(
   ]);
 
   const { customers, drivers } = await loadPeopleMaps(shipments);
-  const now = new Date();
 
   const items = shipments.map((shipment) => {
     const customer = customers.get(shipment.customerId.toString()) ?? {

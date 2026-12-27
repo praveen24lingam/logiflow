@@ -2,8 +2,8 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 5 (Search, filters and pagination)
-**Next step:** Phase 5, task 5.1
+**Current phase:** Phase 6 (Seed data, demo logins and Version 1 deployment)
+**Next step:** Phase 6, task 6.1
 **Waiting for the owner:** Start Docker Desktop to verify `docker compose up -d --wait` twice and `npm run smoke -- http://localhost:5173`
 
 ## Overview
@@ -15,7 +15,7 @@ The coding agent updates this file after every phase. A new session must be able
 | 2 | Design tokens, app shell and sign-in screens | done |
 | 3 | Booking with idempotency | done |
 | 4 | Driver assignment and status rules | done |
-| 5 | Search, filters and pagination | not started |
+| 5 | Search, filters and pagination | done |
 | 6 | Seed data, demo logins and Version 1 deployment | not started |
 | 7 | Notification outbox and email worker | not started |
 | 8 | Failed jobs and sent emails | not started |
@@ -308,6 +308,52 @@ Files to read, in this order:
 6. `apps/web/src/pages/admin/AdminShipmentsPage.tsx`
 7. `apps/web/src/pages/admin/AdminDriversPage.tsx`
 8. `apps/web/src/pages/driver/DriverCurrentPage.tsx`
+
+### Phase 5: Search, filters and pagination
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- Extended `GET /api/shipments` schemas and `buildShipmentListFilter` with `q` (tracking number prefix normalizing spaces/case/missing `LF`, or escaped case-insensitive receiver name prefix), `status`, `driverId` (`ADMIN` only, `400 VALIDATION_ERROR` for other roles), `from`/`to` (inclusive IST calendar days, `from <= to`), and `delayed=true`, always intersected with `shipmentScope(user)`.
+- Added `test/searchFilters.test.ts` covering individual and combined filters, regex escaping (`.*(`), IST day boundary (`00:30 IST`), scope isolation, and `explain('queryPlanner')` index scans (`IXSCAN`) for customer list, admin status list, and tracking number search.
+- Updated S5 (`CustomerShipmentsPage`) with 300ms debounced search, status filter, pagination, and URL search param persistence.
+- Updated S8 (`AdminShipmentsPage`) with full filter bar on desktop, collapsible `"Filters (N)"` drawer on mobile, URL search param persistence (including open side panel `?shipment=<id>`), and pagination.
+- Built S15 (`DriverHistoryPage`) and wired `/driver/history` in `router.tsx`.
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed (`apps/api` and `apps/web`)
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (42 files scanned)
+- `npm test`:
+  - API: 10 files passed, 39 tests passed (including `searchFilters.test.ts`: 4, with `explain()` confirming `IXSCAN` on all 3 queries)
+  - Web: 2 files passed, 5 tests passed
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: could not take screenshots (Docker/live API not running in this session). Please verify the 7 checks from `docs/DESIGN.md` section 11 across S2–S9, S14, and S15.
+
+Known problems:
+- None.
+
+Changes to the documents, and why:
+- None.
+
+Suggestions for the owner:
+- None for Phase 5.
+
+Next step: Phase 6, task 6.1 (full demo seed data, `seed:reset`, home page S1 with demo logins, README).
+
+In simple words:
+Phase 5 lets customers and admins quickly find shipments using tracking numbers, receiver name prefixes, status, driver, booking date ranges in Indian time, and delayed status. All filters live in the URL so reload and Back work naturally. Search text is escaped before building regexes, and `explain()` tests confirm MongoDB uses indexes instead of scanning every document.
+
+Files to read, in this order:
+1. `apps/api/src/modules/shipments/shipments.schemas.ts`
+2. `apps/api/src/modules/shipments/shipments.service.ts` (`buildShipmentListFilter`)
+3. `apps/api/test/searchFilters.test.ts`
+4. `apps/web/src/pages/customer/CustomerShipmentsPage.tsx`
+5. `apps/web/src/pages/admin/AdminShipmentsPage.tsx`
+6. `apps/web/src/pages/driver/DriverHistoryPage.tsx`
 
 ## Checks for the owner
 

@@ -10,20 +10,38 @@ import type {
 } from '../../api/types';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
+import { Field } from '../../components/Field';
 import { Notice } from '../../components/Notice';
 import { Pagination } from '../../components/Pagination';
+import { Select } from '../../components/Select';
 import { SidePanel } from '../../components/SidePanel';
 import { Skeleton } from '../../components/Skeleton';
 import { StatusTag } from '../../components/StatusTag';
+import { TextInput } from '../../components/TextInput';
 import { TrackingNumber } from '../../components/TrackingNumber';
-import { formatDateIst, formatTrackingNumber, formatWeightKg, STATUS_LABELS } from '../../lib/format';
+import {
+  formatDateIst,
+  formatTrackingNumber,
+  formatWeightKg,
+  STATUS_LABELS,
+  STATUS_ORDER,
+} from '../../lib/format';
 
 export function AdminShipmentsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+
   const page = Number.parseInt(searchParams.get('page') ?? '1', 10) || 1;
   const selectedId = searchParams.get('shipment');
+  const urlQ = searchParams.get('q') ?? '';
+  const status = searchParams.get('status') ?? '';
+  const driverId = searchParams.get('driverId') ?? '';
+  const from = searchParams.get('from') ?? '';
+  const to = searchParams.get('to') ?? '';
+  const delayed = searchParams.get('delayed') === 'true';
 
+  const [searchInput, setSearchInput] = useState(urlQ);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
   const [panelNotice, setPanelNotice] = useState<{
     tone: 'info' | 'danger' | 'success';
@@ -35,10 +53,39 @@ export function AdminShipmentsPage() {
     document.title = 'Shipments | LogiFlow';
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchInput === urlQ) return;
+      const next = new URLSearchParams(searchParams);
+      if (searchInput.trim()) {
+        next.set('q', searchInput.trim());
+      } else {
+        next.delete('q');
+      }
+      next.set('page', '1');
+      setSearchParams(next, { replace: true });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput, urlQ, searchParams, setSearchParams]);
+
+  const activeFilterCount = [urlQ, status, driverId, from, to, delayed ? '1' : ''].filter(
+    Boolean,
+  ).length;
+
+  const queryString = new URLSearchParams({
+    page: String(page),
+    limit: '25',
+    ...(urlQ ? { q: urlQ } : {}),
+    ...(status ? { status } : {}),
+    ...(driverId ? { driverId } : {}),
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+    ...(delayed ? { delayed: 'true' } : {}),
+  }).toString();
+
   const listQuery = useQuery({
-    queryKey: ['shipments', 'admin', page],
-    queryFn: () =>
-      apiFetch<PaginatedResponse<ShipmentListItem>>(`/api/shipments?page=${page}&limit=25`),
+    queryKey: ['shipments', 'admin', queryString],
+    queryFn: () => apiFetch<PaginatedResponse<ShipmentListItem>>(`/api/shipments?${queryString}`),
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
   });
@@ -52,8 +99,25 @@ export function AdminShipmentsPage() {
   const driversQuery = useQuery({
     queryKey: ['drivers', 'all'],
     queryFn: () => apiFetch<PaginatedResponse<DriverListItem>>('/api/drivers?limit=100'),
-    enabled: Boolean(selectedId),
   });
+
+  const setFilterParam = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) {
+      next.set(key, value);
+    } else {
+      next.delete(key);
+    }
+    next.set('page', '1');
+    setSearchParams(next);
+  };
+
+  const clearFilters = () => {
+    setSearchInput('');
+    const next = new URLSearchParams();
+    if (selectedId) next.set('shipment', selectedId);
+    setSearchParams(next);
+  };
 
   const openPanel = (shipmentId: string) => {
     const next = new URLSearchParams(searchParams);
@@ -141,10 +205,100 @@ export function AdminShipmentsPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="font-label text-2xl font-semibold text-ink">Shipments</h1>
-        {listQuery.isSuccess && (
-          <p className="text-sm text-muted tabular-nums">{listQuery.data.total} shipments</p>
-        )}
+        <div className="flex items-center gap-4">
+          <Button
+            variant="plain"
+            className="lg:hidden"
+            onClick={() => setFiltersOpen((prev) => !prev)}
+            aria-expanded={filtersOpen}
+          >
+            {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters'}
+          </Button>
+          {listQuery.isSuccess && (
+            <p className="text-sm text-muted tabular-nums">{listQuery.data.total} shipments</p>
+          )}
+        </div>
       </div>
+
+      <section
+        aria-label="Filters"
+        className={`${filtersOpen ? 'grid' : 'hidden'} lg:grid bg-paper border border-rule p-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 items-end`}
+      >
+        <div className="lg:col-span-2">
+          <Field id="admin-search" label="Tracking number, or receiver name starts with">
+            <TextInput
+              id="admin-search"
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <Field id="admin-status" label="Status">
+          <Select
+            id="admin-status"
+            value={status}
+            onChange={(e) => setFilterParam('status', e.target.value)}
+          >
+            <option value="">All</option>
+            {[...STATUS_ORDER, 'CANCELLED' as const].map((s) => (
+              <option key={s} value={s}>
+                {STATUS_LABELS[s]}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field id="admin-driver" label="Driver">
+          <Select
+            id="admin-driver"
+            value={driverId}
+            onChange={(e) => setFilterParam('driverId', e.target.value)}
+          >
+            <option value="">All</option>
+            {driversQuery.data?.items.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field id="admin-from" label="Booked from">
+          <TextInput
+            id="admin-from"
+            type="date"
+            value={from}
+            onChange={(e) => setFilterParam('from', e.target.value)}
+          />
+        </Field>
+
+        <Field id="admin-to" label="Booked to">
+          <TextInput
+            id="admin-to"
+            type="date"
+            value={to}
+            onChange={(e) => setFilterParam('to', e.target.value)}
+          />
+        </Field>
+
+        <div className="lg:col-span-6 flex flex-wrap items-center justify-between gap-4 pt-1">
+          <label className="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+            <input
+              type="checkbox"
+              checked={delayed}
+              onChange={(e) => setFilterParam('delayed', e.target.checked ? 'true' : '')}
+            />
+            Delayed only
+          </label>
+          {activeFilterCount > 0 && (
+            <Button variant="quiet" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          )}
+        </div>
+      </section>
 
       {listQuery.isPending && (
         <div className="bg-paper border border-rule p-4 space-y-3">
@@ -165,7 +319,18 @@ export function AdminShipmentsPage() {
       )}
 
       {listQuery.isSuccess && listQuery.data.items.length === 0 && (
-        <EmptyState message="Shipments appear here when customers book them." />
+        activeFilterCount > 0 ? (
+          <EmptyState
+            message="No shipments match. Check the tracking number or clear the filters."
+            action={
+              <Button variant="plain" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState message="Shipments appear here when customers book them." />
+        )
       )}
 
       {listQuery.isSuccess && listQuery.data.items.length > 0 && (
@@ -276,11 +441,7 @@ export function AdminShipmentsPage() {
           </div>
         )}
 
-        {detailQuery.isError && (
-          <Notice tone="danger">
-            We could not find this shipment.
-          </Notice>
-        )}
+        {detailQuery.isError && <Notice tone="danger">We could not find this shipment.</Notice>}
 
         {detailQuery.isSuccess && (
           <>

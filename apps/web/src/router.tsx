@@ -6,11 +6,12 @@ import { AdminShipmentsPage } from './pages/admin/AdminShipmentsPage';
 import { BookShipmentPage } from './pages/customer/BookShipmentPage';
 import { CustomerShipmentsPage } from './pages/customer/CustomerShipmentsPage';
 import { DriverCurrentPage } from './pages/driver/DriverCurrentPage';
+import { DriverHistoryPage } from './pages/driver/DriverHistoryPage';
 import { LoginPage } from './pages/public/LoginPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { RegisterPage } from './pages/public/RegisterPage';
 import { WaybillPage } from './pages/shared/WaybillPage';
-import { HomeRedirect, StartPlaceholder } from './pages/StartPlaceholder';
+import { HomeRedirect } from './pages/StartPlaceholder';
 
 export function AppRouter() {
   return (
@@ -72,7 +73,7 @@ export function AppRouter() {
           path="/driver/history"
           element={
             <RequireRole roles={['DRIVER']}>
-              <StartPlaceholder title="History" />
+              <DriverHistoryPage />
             </RequireRole>
           }
         />
