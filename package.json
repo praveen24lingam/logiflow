@@ -16,6 +16,7 @@
     "check:tokens": "node scripts/check-tokens.mjs",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces",
+    "seed": "npx tsx --env-file-if-exists=.env apps/api/src/scripts/seed.ts",
     "smoke": "npx tsx apps/api/src/scripts/smoke.ts",
     "check": "npm run typecheck && npm run lint && npm run check:tokens && npm test"
   },

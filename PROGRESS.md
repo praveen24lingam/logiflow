@@ -2,8 +2,8 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 4 (Driver assignment and status rules)
-**Next step:** Phase 4, task 4.1
+**Current phase:** Phase 5 (Search, filters and pagination)
+**Next step:** Phase 5, task 5.1
 **Waiting for the owner:** Start Docker Desktop to verify `docker compose up -d --wait` twice and `npm run smoke -- http://localhost:5173`
 
 ## Overview
@@ -14,7 +14,7 @@ The coding agent updates this file after every phase. A new session must be able
 | 1 | Database foundation and auth API | done |
 | 2 | Design tokens, app shell and sign-in screens | done |
 | 3 | Booking with idempotency | done |
-| 4 | Driver assignment and status rules | not started |
+| 4 | Driver assignment and status rules | done |
 | 5 | Search, filters and pagination | not started |
 | 6 | Seed data, demo logins and Version 1 deployment | not started |
 | 7 | Notification outbox and email worker | not started |
@@ -251,6 +251,63 @@ Files to read, in this order:
 7. `apps/web/src/lib/code39.ts`
 8. `apps/web/src/components/Waybill.tsx`
 9. `apps/web/src/pages/customer/BookShipmentPage.tsx`
+
+### Phase 4: Driver assignment and status rules
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- `apps/api/src/scripts/seed.ts` (`npm run seed` creating the admin from `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` idempotently).
+- Drivers API (`modules/drivers/`): `GET /api/drivers` (free drivers first, `available=true`, paginated) and `POST /api/drivers` (writes `User` + `AuditLog` `DRIVER_CREATED` in one transaction, never leaks `passwordHash`).
+- Shipment workflow endpoints (`modules/shipments/`):
+  - `POST /api/shipments/:shipmentId/assign` (`ADMIN`, frees old driver first, claims new driver conditionally on `activeShipmentId: null`, checks `expectedDriverId`, updates shipment conditionally, writes `TrackingEvent` + `AuditLog` in one transaction).
+  - `GET /api/shipments/current` (`DRIVER`, defined before `/:shipmentId`).
+  - `POST /api/shipments/:shipmentId/status` (`DRIVER`, idempotent repeat, frees driver on `DELIVERED`, writes `TrackingEvent` + `AuditLog`).
+  - `POST /api/shipments/:shipmentId/cancel` (`CUSTOMER`, idempotent repeat, frees driver if assigned, writes `TrackingEvent` + `AuditLog`).
+- Updated `test/access.test.ts` with all 6 new routes, added `test/expectConsistent.ts`, `test/drivers.test.ts`, and `test/assignment.test.ts`.
+- Web screens: `SidePanel`, S8 (`AdminShipmentsPage`, without search/filters), S9 (`AdminDriversPage`), S14 (`DriverCurrentPage`, 375px thumb-reachable confirm button, plain text demo phone numbers), and cancel dialog + role actions on S7 (`WaybillPage`).
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed (`apps/api` and `apps/web`)
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (41 files scanned)
+- `npm test`:
+  - API: 9 files passed, 35 tests passed
+    - Same driver for two shipments (20 rounds): passed (1680ms)
+    - Two admins on one shipment (20 rounds): passed (1056ms)
+    - Cancel vs pickup (20 rounds): passed (1393ms)
+    - Booking race (20 rounds): passed
+    - `expectConsistent()` passed after every test in `assignment.test.ts`
+  - Web: 2 files passed, 5 tests passed
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: could not take screenshots (Docker/live API not running in this session). Please check S7 (cancel dialog), S8, S9, and S14 at 375px and 1440px.
+
+Known problems:
+- None.
+
+Changes to the documents, and why:
+- None.
+
+Suggestions for the owner:
+- None for Phase 4.
+
+Next step: Phase 5, task 5.1 (list query filters `q`, `status`, `driverId`, `from`, `to`, `delayed` and index `explain()` tests).
+
+In simple words:
+Phase 4 adds the core courier workflow: admins create drivers and assign/reassign shipments, drivers move shipments step-by-step to delivered, and customers can cancel before pickup. To prevent two admins from giving the same driver two active jobs at the exact same millisecond, every assignment runs in a MongoDB transaction that updates `users.activeShipmentId` conditionally, backed by a partial unique index on `shipments.driverId`. On reassignment, the old driver is freed before the new driver is claimed, and if anything fails (like an audit log error), everything rolls back together.
+
+Files to read, in this order:
+1. `apps/api/src/modules/shipments/shipments.service.ts`
+2. `apps/api/src/modules/drivers/drivers.service.ts`
+3. `apps/api/test/expectConsistent.ts`
+4. `apps/api/test/assignment.test.ts`
+5. `apps/web/src/components/SidePanel.tsx`
+6. `apps/web/src/pages/admin/AdminShipmentsPage.tsx`
+7. `apps/web/src/pages/admin/AdminDriversPage.tsx`
+8. `apps/web/src/pages/driver/DriverCurrentPage.tsx`
 
 ## Checks for the owner
 

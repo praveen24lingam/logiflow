@@ -73,6 +73,25 @@ export const listShipmentsQuerySchema = z
   })
   .strict();
 
+export const assignDriverSchema = z
+  .object({
+    driverId: objectIdSchema,
+    expectedDriverId: objectIdSchema.nullable(),
+  })
+  .strict()
+  .refine((data) => data.driverId !== data.expectedDriverId, {
+    message: 'Choose a different driver from the currently assigned driver.',
+    path: ['driverId'],
+  });
+
+export const updateStatusSchema = z
+  .object({
+    status: z.enum(['PICKED_UP', 'IN_TRANSIT', 'DELIVERED']),
+  })
+  .strict();
+
 export type CreateShipmentInput = z.infer<typeof createShipmentSchema>;
 export type ShipmentIdParams = z.infer<typeof shipmentIdParamsSchema>;
 export type ListShipmentsQuery = z.infer<typeof listShipmentsQuerySchema>;
+export type AssignDriverInput = z.infer<typeof assignDriverSchema>;
+export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;

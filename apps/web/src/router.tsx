@@ -1,8 +1,11 @@
 import { Route, Routes } from 'react-router';
 import { RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
+import { AdminDriversPage } from './pages/admin/AdminDriversPage';
+import { AdminShipmentsPage } from './pages/admin/AdminShipmentsPage';
 import { BookShipmentPage } from './pages/customer/BookShipmentPage';
 import { CustomerShipmentsPage } from './pages/customer/CustomerShipmentsPage';
+import { DriverCurrentPage } from './pages/driver/DriverCurrentPage';
 import { LoginPage } from './pages/public/LoginPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { RegisterPage } from './pages/public/RegisterPage';
@@ -45,7 +48,7 @@ export function AppRouter() {
           path="/admin/shipments"
           element={
             <RequireRole roles={['ADMIN']}>
-              <StartPlaceholder title="Shipments" />
+              <AdminShipmentsPage />
             </RequireRole>
           }
         />
@@ -53,7 +56,7 @@ export function AppRouter() {
           path="/admin/drivers"
           element={
             <RequireRole roles={['ADMIN']}>
-              <StartPlaceholder title="Drivers" />
+              <AdminDriversPage />
             </RequireRole>
           }
         />
@@ -61,7 +64,7 @@ export function AppRouter() {
           path="/driver"
           element={
             <RequireRole roles={['DRIVER']}>
-              <StartPlaceholder title="Current delivery" />
+              <DriverCurrentPage />
             </RequireRole>
           }
         />

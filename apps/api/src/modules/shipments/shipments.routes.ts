@@ -5,6 +5,8 @@ import type { SignedInUser } from '../../middleware/requireAuth.js';
 import { requireRole } from '../../middleware/requireRole.js';
 import { validate } from '../../middleware/validate.js';
 import {
+  type AssignDriverInput,
+  assignDriverSchema,
   type CreateShipmentInput,
   createShipmentSchema,
   idempotencyKeySchema,
@@ -12,8 +14,18 @@ import {
   listShipmentsQuerySchema,
   type ShipmentIdParams,
   shipmentIdParamsSchema,
+  type UpdateStatusInput,
+  updateStatusSchema,
 } from './shipments.schemas.js';
-import { bookShipment, getShipmentById, listShipments } from './shipments.service.js';
+import {
+  assignDriver,
+  bookShipment,
+  cancelCustomerShipment,
+  getCurrentDriverShipment,
+  getShipmentById,
+  listShipments,
+  updateDriverShipmentStatus,
+} from './shipments.service.js';
 
 export interface ShipmentsRouterOptions {
   requireAuth: RequestHandler;
@@ -56,12 +68,60 @@ export function createShipmentsRouter(options: ShipmentsRouterOptions): Router {
     res.status(200).json(result);
   });
 
+  // Defined before /:shipmentId so "current" is not parsed as an ObjectId.
+  router.get('/current', requireRole('DRIVER'), async (_req, res) => {
+    const user = res.locals.user as SignedInUser;
+    const result = await getCurrentDriverShipment(user);
+    res.status(200).json(result);
+  });
+
   router.get('/:shipmentId', validate({ params: shipmentIdParamsSchema }), async (_req, res) => {
     const user = res.locals.user as SignedInUser;
     const params = res.locals.params as ShipmentIdParams;
     const result = await getShipmentById(params.shipmentId, user);
     res.status(200).json(result);
   });
+
+  router.post(
+    '/:shipmentId/assign',
+    requireRole('ADMIN'),
+    validate({ params: shipmentIdParamsSchema, body: assignDriverSchema }),
+    async (_req, res) => {
+      const user = res.locals.user as SignedInUser;
+      const params = res.locals.params as ShipmentIdParams;
+      const body = res.locals.body as AssignDriverInput;
+      const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+      const result = await assignDriver(params.shipmentId, body, user, requestId);
+      res.status(200).json(result);
+    },
+  );
+
+  router.post(
+    '/:shipmentId/status',
+    requireRole('DRIVER'),
+    validate({ params: shipmentIdParamsSchema, body: updateStatusSchema }),
+    async (_req, res) => {
+      const user = res.locals.user as SignedInUser;
+      const params = res.locals.params as ShipmentIdParams;
+      const body = res.locals.body as UpdateStatusInput;
+      const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+      const result = await updateDriverShipmentStatus(params.shipmentId, body, user, requestId);
+      res.status(200).json(result);
+    },
+  );
+
+  router.post(
+    '/:shipmentId/cancel',
+    requireRole('CUSTOMER'),
+    validate({ params: shipmentIdParamsSchema }),
+    async (_req, res) => {
+      const user = res.locals.user as SignedInUser;
+      const params = res.locals.params as ShipmentIdParams;
+      const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+      const result = await cancelCustomerShipment(params.shipmentId, user, requestId);
+      res.status(200).json(result);
+    },
+  );
 
   return router;
 }

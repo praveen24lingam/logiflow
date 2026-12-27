@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { ApiError, apiFetch } from '../../api/client';
 import type { ShipmentDetailResponse } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { Button } from '../../components/Button';
+import { Dialog } from '../../components/Dialog';
 import { Notice } from '../../components/Notice';
 import { Skeleton } from '../../components/Skeleton';
 import { Waybill } from '../../components/Waybill';
@@ -13,11 +14,16 @@ import { formatTrackingNumber } from '../../lib/format';
 export function WaybillPage() {
   const { shipmentId } = useParams();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
+  const keepButtonRef = useRef<HTMLButtonElement>(null);
+
   const initialNotice = (location.state as { notice?: string } | null)?.notice ?? null;
   const [notice, setNotice] = useState<{ tone: 'info' | 'danger' | 'success'; text: string } | null>(
     initialNotice ? { tone: 'success', text: initialNotice } : null,
   );
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   const query = useQuery({
     queryKey: ['shipment', shipmentId],
@@ -34,6 +40,12 @@ export function WaybillPage() {
       document.title = 'Shipment waybill | LogiFlow';
     }
   }, [query.data]);
+
+  useEffect(() => {
+    if (cancelDialogOpen) {
+      keepButtonRef.current?.focus();
+    }
+  }, [cancelDialogOpen]);
 
   if (query.isPending) {
     return (
@@ -97,6 +109,39 @@ export function WaybillPage() {
     }
   };
 
+  const handleConfirmCancel = async () => {
+    setCancelling(true);
+    try {
+      const updated = await apiFetch<ShipmentDetailResponse>(
+        `/api/shipments/${shipment.id}/cancel`,
+        { method: 'POST' },
+      );
+      queryClient.setQueryData(['shipment', shipmentId], updated);
+      setCancelDialogOpen(false);
+      setNotice({ tone: 'info', text: 'Shipment cancelled.' });
+    } catch (err) {
+      setCancelDialogOpen(false);
+      if (err instanceof ApiError && err.code === 'INVALID_STATUS_TRANSITION') {
+        setNotice({
+          tone: 'danger',
+          text: 'The driver has already collected this parcel, so it can no longer be cancelled.',
+        });
+        await query.refetch();
+      } else {
+        setNotice({
+          tone: 'danger',
+          text: err instanceof Error ? err.message : 'Could not cancel this shipment.',
+        });
+      }
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const isDriverActive =
+    user?.role === 'DRIVER' &&
+    ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'].includes(shipment.status);
+
   return (
     <div className="flex flex-col gap-4">
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
@@ -110,9 +155,32 @@ export function WaybillPage() {
             <Button variant="plain" onClick={() => void handleCopy()}>
               Copy tracking number
             </Button>
-            <Button variant="plain" onClick={() => window.print()}>
-              Print waybill
-            </Button>
+            {user?.role !== 'DRIVER' && (
+              <Button variant="plain" onClick={() => window.print()}>
+                Print waybill
+              </Button>
+            )}
+            {shipment.actions.canCancel && (
+              <Button variant="danger" onClick={() => setCancelDialogOpen(true)}>
+                Cancel shipment
+              </Button>
+            )}
+            {shipment.actions.canAssign && (
+              <Link
+                to={`/admin/shipments?shipment=${shipment.id}`}
+                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal border border-ink text-ink font-medium no-underline hover:bg-signal-press"
+              >
+                {shipment.driver ? 'Change driver' : 'Assign a driver'}
+              </Link>
+            )}
+            {isDriverActive && (
+              <Link
+                to="/driver"
+                className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control bg-signal border border-ink text-ink font-medium no-underline hover:bg-signal-press"
+              >
+                Go to current delivery
+              </Link>
+            )}
           </>
         }
         helpText={
@@ -125,6 +193,39 @@ export function WaybillPage() {
                 : 'The parcel was collected, so it can no longer be cancelled.'
         }
       />
+
+      <Dialog
+        open={cancelDialogOpen}
+        titleId="cancel-shipment-title"
+        title="Cancel this shipment?"
+        onClose={() => setCancelDialogOpen(false)}
+      >
+        <p className="text-base text-ink">
+          <span className="tabular-nums font-medium">
+            {formatTrackingNumber(shipment.trackingNumber)}
+          </span>{' '}
+          to {shipment.receiver.name} will not be collected. This cannot be undone.
+        </p>
+        <div className="flex flex-wrap gap-3 mt-6">
+          <Button
+            variant="danger"
+            working={cancelling}
+            workingLabel="Cancelling…"
+            onClick={() => void handleConfirmCancel()}
+          >
+            Cancel shipment
+          </Button>
+          <button
+            ref={keepButtonRef}
+            type="button"
+            disabled={cancelling}
+            onClick={() => setCancelDialogOpen(false)}
+            className="inline-flex items-center justify-center min-h-(--size-tap) px-4 py-2 rounded-control border border-control bg-paper text-ink font-medium cursor-pointer hover:bg-ground"
+          >
+            Keep shipment
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 }
