@@ -2,8 +2,8 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 1 (Database foundation and auth API)
-**Next step:** Phase 1, task 1.1
+**Current phase:** Phase 2 (Design tokens, app shell and sign-in screens)
+**Next step:** Phase 2, task 2.1
 **Waiting for the owner:** Start Docker Desktop to verify `docker compose up -d --wait` twice (optional for tests, which use `MongoMemoryReplSet`)
 
 ## Overview
@@ -11,7 +11,7 @@ The coding agent updates this file after every phase. A new session must be able
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Repository and tooling | done |
-| 1 | Database foundation and auth API | not started |
+| 1 | Database foundation and auth API | done |
 | 2 | Design tokens, app shell and sign-in screens | not started |
 | 3 | Booking with idempotency | not started |
 | 4 | Driver assignment and status rules | not started |
@@ -107,6 +107,55 @@ Files to read, in this order:
 6. `apps/api/src/server.ts`
 7. `apps/api/test/globalSetup.ts`
 8. `apps/web/vite.config.ts`
+
+### Phase 1: Database foundation and auth API
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- Six Version 1 Mongoose models with `strict: 'throw'`, `$jsonSchema` validators, and exact indexes from `DATABASE.md`: `User`, `Shipment`, `TrackingEvent`, `AuditLog`, `IdempotencyKey`, and `RefreshToken` (`notifications` was not created).
+- `db/ensureDatabase.ts` (creates collections/validators or updates via `collMod`, then creates indexes idempotently) and `db/withTransaction.ts` (`readConcern: 'snapshot'`, `writeConcern: 'majority'`).
+- Auth module (`modules/auth/auth.schemas.ts`, `auth.service.ts`, `auth.routes.ts`): `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh` (30s grace period, family revocation on reuse after 30s), `POST /api/auth/logout`, `GET /api/auth/me`.
+- Middleware: `validate.ts` (Zod strict schemas, writes validated query/params/body to `res.locals`), `requireAuth.ts`, `requireRole.ts`, `requireOrigin.ts`, `rateLimits.ts` (global 600/15m, login IP+email 10/15m & IP 50/15m skipping successes, register 10/1h, exported booking limiter 30/1h).
+- Wired `helmet()`, `cookieParser()`, `globalLimiter`, `ensureDatabase()`, and `listRegisteredRoutes()` into `app.ts` and `server.ts`.
+- Tests: `test/database.test.ts`, `test/auth.test.ts`, `test/access.test.ts`. Key proof tests:
+  - Database refuses two active shipments for one driver: `database foundation > database itself refuses two active shipments for the same driver` (`test/database.test.ts`).
+  - Old refresh token ends the session family: `auth API > rotates refresh token, allows reuse within 30s, and ends family after 30s` (`test/auth.test.ts`).
+  - Access test fails when a route is missing: `access matrix > detects when a registered route is missing from the access table` (`test/access.test.ts`).
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed (`apps/api` and `apps/web`)
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm test`: 5 test files passed, 18 tests passed (`replicaSet.test.ts`: 1, `health.test.ts`: 4, `database.test.ts`: 5, `access.test.ts`: 3, `auth.test.ts`: 5)
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: not applicable (web app not changed in Phase 1).
+
+Known problems:
+- Minor deprecation warning from `express-rate-limit` about default export vs named `{ rateLimit }`.
+
+Changes to the documents, and why:
+- None.
+
+Suggestions for the owner:
+- None for Phase 1.
+
+Next step: Phase 2, task 2.1 (`tokens.css`, font packages, and `check:tokens`).
+
+In simple words:
+Phase 1 builds the database safety nets and user authentication. MongoDB itself now enforces rules like "one active shipment per driver" and "a customer cannot have an `activeShipmentId`" using `$jsonSchema` validators and partial unique indexes, so even a bug in application code cannot corrupt the data. Login uses short-lived JWT access tokens in memory and rotating refresh tokens in an `HttpOnly` `SameSite=Strict` cookie; if an old refresh token is reused after 30 seconds, the entire login session family is revoked to protect against stolen tokens.
+
+Files to read, in this order:
+1. `apps/api/src/models/User.ts`
+2. `apps/api/src/models/Shipment.ts`
+3. `apps/api/src/db/ensureDatabase.ts`
+4. `apps/api/src/db/withTransaction.ts`
+5. `apps/api/src/modules/auth/auth.service.ts`
+6. `apps/api/src/middleware/requireAuth.ts`
+7. `apps/api/src/middleware/rateLimits.ts`
+8. `apps/api/test/access.test.ts`
 
 ## Checks for the owner
 

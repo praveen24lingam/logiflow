@@ -1,11 +1,11 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
+import { createTestApp } from './createTestApp.js';
 
 describe('API skeleton', () => {
   it('returns health status with X-Request-Id and Cache-Control: no-store', async () => {
-    const app = createApp();
+    const app = createTestApp();
     const res = await request(app).get('/api/health');
 
     expect(res.status).toBe(200);
@@ -21,10 +21,11 @@ describe('API skeleton', () => {
   });
 
   it('returns ROUTE_NOT_FOUND in standard error format for unknown routes', async () => {
-    const app = createApp();
+    const app = createTestApp();
     const res = await request(app).get('/api/does-not-exist');
 
     expect(res.status).toBe(404);
+    expect(res.headers['cache-control']).toBe('no-store');
     expect(res.body).toMatchObject({
       error: {
         code: 'ROUTE_NOT_FOUND',
@@ -35,12 +36,10 @@ describe('API skeleton', () => {
   });
 
   it('returns INTERNAL_ERROR without leaking details on unexpected errors', async () => {
-    const app = createApp({
-      configureRoutes(instance) {
-        instance.get('/api/boom', () => {
-          throw new Error('secret database password leaked');
-        });
-      },
+    const app = createTestApp((instance) => {
+      instance.get('/api/boom', () => {
+        throw new Error('secret database password leaked');
+      });
     });
 
     const res = await request(app).get('/api/boom');

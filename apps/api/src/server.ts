@@ -1,15 +1,28 @@
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './db/connect.js';
+import { ensureDatabase } from './db/ensureDatabase.js';
 import { logger } from './lib/logger.js';
 
 async function main(): Promise<void> {
   const env = loadEnv();
 
   await connectDatabase(env.MONGODB_URI);
-  logger.info('Connected to MongoDB');
+  await ensureDatabase();
+  logger.info('Connected to MongoDB and ensured collections and indexes');
 
-  const app = createApp({ trustProxyHops: env.TRUST_PROXY_HOPS });
+  const app = createApp({
+    config: {
+      auth: {
+        jwtAccessSecret: env.JWT_ACCESS_SECRET,
+        accessTokenTtlMinutes: env.ACCESS_TOKEN_TTL_MINUTES,
+        refreshTokenTtlDays: env.REFRESH_TOKEN_TTL_DAYS,
+      },
+      frontendOrigin: env.FRONTEND_ORIGIN,
+      isProduction: env.NODE_ENV === 'production',
+      trustProxyHops: env.TRUST_PROXY_HOPS,
+    },
+  });
 
   const server = app.listen(env.PORT, () => {
     logger.info({ port: env.PORT, env: env.NODE_ENV }, 'LogiFlow API listening');
