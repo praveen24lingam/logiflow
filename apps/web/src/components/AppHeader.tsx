@@ -100,6 +100,14 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
               className={`${menuOpen ? 'flex' : 'hidden'} lg:flex flex-col lg:flex-row lg:items-center gap-x-5 gap-y-1 w-full lg:w-auto lg:ml-auto pb-2 lg:pb-0`}
             >
               <Link
+                to="/admin/dashboard"
+                aria-current={location.pathname === '/admin/dashboard' ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
+                className={navLinkClass('/admin/dashboard')}
+              >
+                Dashboard
+              </Link>
+              <Link
                 to="/admin/shipments"
                 aria-current={location.pathname === '/admin/shipments' ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}
@@ -114,6 +122,14 @@ export function AppHeader({ user, onSignOut }: AppHeaderProps) {
                 className={navLinkClass('/admin/drivers')}
               >
                 Drivers
+              </Link>
+              <Link
+                to="/admin/audit-log"
+                aria-current={location.pathname === '/admin/audit-log' ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
+                className={navLinkClass('/admin/audit-log')}
+              >
+                Audit log
               </Link>
               <Link
                 to="/admin/failed-jobs"

@@ -165,6 +165,22 @@ const ACCESS_TABLE: AccessRule[] = [
     DRIVER: 403,
     ADMIN: 404,
   },
+  {
+    method: 'get',
+    path: '/api/audit-logs',
+    noToken: 401,
+    CUSTOMER: 403,
+    DRIVER: 403,
+    ADMIN: 200,
+  },
+  {
+    method: 'get',
+    path: '/api/dashboard',
+    noToken: 401,
+    CUSTOMER: 403,
+    DRIVER: 403,
+    ADMIN: 200,
+  },
 ];
 
 function findMissingRoutes(registered: RegisteredRoute[], rules: AccessRule[]): string[] {

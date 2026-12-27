@@ -6,8 +6,10 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { createRateLimiters } from './middleware/rateLimits.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { createRequireAuth } from './middleware/requireAuth.js';
+import { createAuditLogsRouter } from './modules/auditLogs/auditLogs.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import type { AuthConfig } from './modules/auth/auth.service.js';
+import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { createDriversRouter } from './modules/drivers/drivers.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
@@ -64,6 +66,8 @@ export function createApp(options: CreateAppOptions): Express {
   );
   app.use('/api/drivers', createDriversRouter(requireAuth));
   app.use('/api/notifications', createNotificationsRouter(requireAuth));
+  app.use('/api/audit-logs', createAuditLogsRouter(requireAuth));
+  app.use('/api/dashboard', createDashboardRouter(requireAuth));
 
   if (options.configureRoutes) {
     options.configureRoutes(app);
@@ -90,7 +94,15 @@ interface RouterLayer {
   matchers?: Array<(path: string) => { path: string } | false>;
 }
 
-const KNOWN_PREFIXES = ['/api/auth', '/api/shipments', '/api/drivers', '/api/notifications', '/api'];
+const KNOWN_PREFIXES = [
+  '/api/auth',
+  '/api/shipments',
+  '/api/drivers',
+  '/api/notifications',
+  '/api/audit-logs',
+  '/api/dashboard',
+  '/api',
+];
 
 function extractLayerPrefix(layer: RouterLayer): string {
   if (layer.matchers) {

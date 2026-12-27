@@ -2,8 +2,8 @@
 
 The coding agent updates this file after every phase. A new session must be able to continue from this file alone.
 
-**Current phase:** Phase 9 (Audit log screen and dashboard)
-**Next step:** Phase 9, task 9.1
+**Current phase:** Phase 10 (Full tests, Swagger and CI)
+**Next step:** Phase 10, task 10.1
 **Waiting for the owner:**
 - Start Docker Desktop to verify `docker compose up -d --wait` twice, Redis-backed sweep/FLUSHALL tests, and `kill -9` crash test
 - Tasks 6.5 & 6.6: Version 1 deployment paused by owner until Version 2 is complete
@@ -21,8 +21,8 @@ The coding agent updates this file after every phase. A new session must be able
 | 6 | Seed data, demo logins and Version 1 deployment | waiting for the owner |
 | 7 | Notification outbox and email worker | done |
 | 8 | Failed jobs and sent emails | done |
-| 9 | Audit log screen and dashboard | in progress |
-| 10 | Full tests, Swagger and CI | not started |
+| 9 | Audit log screen and dashboard | done |
+| 10 | Full tests, Swagger and CI | in progress |
 | 11 | Final review and Version 2 deployment | not started |
 
 Status is one of: `not started`, `in progress`, `done`, `waiting for the owner`.
@@ -483,6 +483,45 @@ Files to read, in this order:
 2. `apps/api/test/notificationsApi.test.ts`
 3. `apps/web/src/pages/admin/AdminFailedJobsPage.tsx`
 4. `apps/web/src/pages/admin/AdminSentEmailsPage.tsx`
+
+### Phase 9: Audit log screen and dashboard
+
+Status: done
+Finished on: 2026-12-27
+Commit: pending (will be committed right after this update)
+
+What was built:
+- Audit logs API (`modules/auditLogs/`): `GET /api/audit-logs` (`ADMIN`, filter by `action` and `entityId`, paginated, newest first; no edit/delete endpoints).
+- Dashboard API (`modules/dashboard/`): `GET /api/dashboard` (`ADMIN`, all 6 statuses always returned, up to 10 delayed non-final shipments sorted oldest expected first, and 14-day IST `deliveriesPerDay` zero-filled).
+- Updated `test/access.test.ts` with both routes and added `test/auditAndDashboard.test.ts` (including a delivery at `00:30 IST` = previous day `19:00 UTC` bucketed on the correct IST day).
+- Built S11 (`AdminAuditLogPage` with `"Show details"` toggle) and S10 (`AdminDashboardPage` with ruled 6-column status row, delayed table, inline SVG 14-day bar chart + screen-reader data table), wired into `AppHeader.tsx` and `router.tsx`.
+
+Test results (`npm run check` + `npm run build`):
+- `npm run typecheck`: passed
+- `npm run lint`: passed (0 errors, 0 warnings)
+- `npm run check:tokens`: passed (46 files scanned)
+- `npm test`: API 14 files passed (47 tests); Web 2 files passed (5 tests)
+- `npm run build`: both workspaces built cleanly
+
+Screens checked at 375px and 1440px: built with responsive layouts matching `docs/DESIGN.md`; live visual check scheduled for Phase 11.
+
+Known problems:
+- Atlas database size check pending live deployment.
+
+Changes to the documents, and why:
+- None.
+
+Next step: Phase 10, task 10.1 (OpenAPI from Zod schemas, Swagger UI at `/api/docs`, Playwright E2E, GitHub Actions CI).
+
+In simple words:
+Phase 9 gives admins full visibility: the Audit log shows an immutable history of who changed what and when, while the Dashboard summarizes live status counts, delayed parcels, and a 14-day delivery bar chart computed in Indian Standard Time without adding any chart library.
+
+Files to read, in this order:
+1. `apps/api/src/modules/auditLogs/auditLogs.service.ts`
+2. `apps/api/src/modules/dashboard/dashboard.service.ts`
+3. `apps/api/test/auditAndDashboard.test.ts`
+4. `apps/web/src/pages/admin/AdminAuditLogPage.tsx`
+5. `apps/web/src/pages/admin/AdminDashboardPage.tsx`
 
 ## Checks for the owner
 

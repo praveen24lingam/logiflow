@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router';
 import { RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
+import { AdminAuditLogPage } from './pages/admin/AdminAuditLogPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminDriversPage } from './pages/admin/AdminDriversPage';
 import { AdminFailedJobsPage } from './pages/admin/AdminFailedJobsPage';
 import { AdminSentEmailsPage } from './pages/admin/AdminSentEmailsPage';
@@ -44,6 +46,22 @@ export function AppRouter() {
           element={
             <RequireRole roles={['CUSTOMER', 'ADMIN', 'DRIVER']}>
               <WaybillPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AdminDashboardPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/admin/audit-log"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AdminAuditLogPage />
             </RequireRole>
           }
         />
