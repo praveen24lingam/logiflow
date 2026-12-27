@@ -134,12 +134,12 @@ export function RegisterPage() {
   return (
     <div className="mx-auto w-full max-w-(--size-auth) mt-2 lg:mt-8">
       <section className="bg-paper border-2 border-ink">
-        <div className="bg-signal border-b-2 border-ink px-6 py-4">
-          <h1 className="font-label text-3xl font-semibold text-ink">Register</h1>
+        <div className="bg-signal border-b-2 border-ink px-4 py-3 lg:px-6 lg:py-4">
+          <h1 className="font-label text-2xl lg:text-3xl font-semibold text-ink">Register</h1>
         </div>
 
         {formError && (
-          <div className="px-6 pt-6">
+          <div className="px-4 lg:px-6 pt-4 lg:pt-6">
             <Notice tone="danger">{formError}</Notice>
           </div>
         )}
@@ -150,7 +150,7 @@ export function RegisterPage() {
               void handleSubmit(event);
             }}
             noValidate
-            className="p-6 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-ink"
+            className="p-4 lg:p-8 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-ink"
           >
             <Field id="register-name" label="Full name" error={errors.name}>
               <TextInput
@@ -237,17 +237,24 @@ export function RegisterPage() {
             </p>
           </form>
 
-          <aside className="p-6 flex flex-col gap-4">
-            <h2 className="font-label text-xl font-semibold text-ink">Customer account</h2>
-            <p className="text-base text-ink">
-              With a customer account you can book parcels, track each step on a waybill, and
-              cancel before pickup.
-            </p>
+          <aside className="p-4 lg:p-8 flex flex-col justify-between gap-6">
+            <div className="flex flex-col gap-4">
+              <h2 className="font-label text-xl font-semibold text-ink">Customer account</h2>
+              <p className="text-base text-ink">
+                With a customer account you can book parcels, track each step on a waybill, and
+                cancel before pickup.
+              </p>
+              <ul className="divide-y divide-rule border-t border-b border-rule text-sm text-muted">
+                <li className="py-3">Book a parcel with sender, receiver, and weight details</li>
+                <li className="py-3">Follow live status updates on a printable waybill</li>
+                <li className="py-3">Cancel before the driver collects the parcel</li>
+              </ul>
+            </div>
             {DEMO_MODE && (
-              <Notice tone="info">
+              <div className="bg-ground border border-rule border-l-4 border-l-ink p-4 text-sm text-ink">
                 This is a public demo. Anyone who uses the demo admin login can see what you enter.
                 Use made-up details.
-              </Notice>
+              </div>
             )}
           </aside>
         </div>

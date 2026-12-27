@@ -133,12 +133,12 @@ export function LoginPage() {
       className={`mx-auto w-full ${showDemoColumn ? 'max-w-(--size-auth)' : 'max-w-(--size-auth-narrow)'} mt-2 lg:mt-8`}
     >
       <section className="bg-paper border-2 border-ink">
-        <div className="bg-signal border-b-2 border-ink px-6 py-4">
-          <h1 className="font-label text-3xl font-semibold text-ink">Sign in</h1>
+        <div className="bg-signal border-b-2 border-ink px-4 py-3 lg:px-6 lg:py-4">
+          <h1 className="font-label text-2xl lg:text-3xl font-semibold text-ink">Sign in</h1>
         </div>
 
         {(sessionMessage || formError) && (
-          <div className="px-6 pt-6 flex flex-col gap-3">
+          <div className="px-4 lg:px-6 pt-4 lg:pt-6 flex flex-col gap-3">
             {sessionMessage && <Notice tone="info">{sessionMessage}</Notice>}
             {formError && <Notice tone="danger">{formError}</Notice>}
           </div>
@@ -150,7 +150,7 @@ export function LoginPage() {
               void handleSubmit(event);
             }}
             noValidate
-            className={`p-6 flex flex-col gap-4 ${showDemoColumn ? 'border-b lg:border-b-0 lg:border-r border-ink' : ''}`}
+            className={`p-4 lg:p-8 flex flex-col gap-4 ${showDemoColumn ? 'border-b lg:border-b-0 lg:border-r border-ink' : ''}`}
           >
             <Field id="login-email" label="Email" error={fieldErrors.email}>
               <TextInput
@@ -215,13 +215,13 @@ export function LoginPage() {
           </form>
 
           {showDemoColumn && (
-            <section aria-label="Try a demo login" className="p-6 flex flex-col">
+            <section aria-label="Try a demo login" className="p-4 lg:p-8 flex flex-col justify-center">
               <h2 className="font-label text-xl font-semibold text-ink mb-3">Try a demo login</h2>
               <ul className="divide-y divide-rule border-t border-b border-rule">
                 {DEMO_ACCOUNTS.map((account) => (
                   <li
                     key={account.key}
-                    className="py-4 flex flex-wrap items-center justify-between gap-3"
+                    className="py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <p className="font-medium text-ink">{account.role}</p>
@@ -235,7 +235,7 @@ export function LoginPage() {
                       onClick={() => {
                         void handleDemoLogin(account.key, account.email);
                       }}
-                      className="shrink-0 whitespace-nowrap"
+                      className="w-full md:w-auto shrink-0 whitespace-nowrap"
                     >
                       {account.label}
                     </Button>
